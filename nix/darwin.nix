@@ -43,7 +43,6 @@ in
 
       # System / privileged apps
       "docker-desktop"
-      "tailscale-app"
       "zoom"
 
       # Essentials
@@ -54,9 +53,7 @@ in
       "firefox"
       "firefox@developer-edition"
       "google-chrome"
-      "zen"
       "hammerspoon"
-      "signal"
       "slack"
       "spotify"
       "todoist-app"
@@ -64,12 +61,8 @@ in
       "wezterm"
 
       # Other apps
-      "balenaetcher"
       "chromedriver"
-      "discord"
       "gcloud-cli"
-      "ollama-app"
-      "sonos"
       "visual-studio-code"
       "vlc"
     ];

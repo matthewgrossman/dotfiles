@@ -41,6 +41,7 @@
         system = "aarch64-darwin";
         modules = [
           self.darwinModules.default
+          ./nix/darwin-personal.nix
           {
             system.primaryUser = "mg";
             system.stateVersion = 6;
