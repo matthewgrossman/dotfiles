@@ -15,6 +15,7 @@
 
   outputs =
     {
+      self,
       nix-darwin,
       home-manager,
       ...
@@ -26,17 +27,24 @@
         default = ./nix/common.nix;
       };
 
-      # Apple Silicon macOS (nix-darwin + embedded Home Manager)
+      # Shared macOS setup. Each profile sets system.primaryUser, that user's
+      # home directory, and system.stateVersion.
+      darwinModules.default = {
+        imports = [
+          ./nix/darwin.nix
+          home-manager.darwinModules.home-manager
+        ];
+      };
+
+      # Personal Apple Silicon Mac.
       darwinConfigurations.mac = nix-darwin.lib.darwinSystem {
         system = "aarch64-darwin";
         modules = [
-          ./nix/darwin.nix
-          home-manager.darwinModules.home-manager
+          self.darwinModules.default
           {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "hm-bak";
-            home-manager.users.mg.imports = [ ./nix/common.nix ];
+            system.primaryUser = "mg";
+            system.stateVersion = 6;
+            users.users.mg.home = "/Users/mg";
           }
         ];
       };

@@ -1,20 +1,17 @@
 {
+  config,
   pkgs,
   ...
 }:
+let
+  primaryUser = config.system.primaryUser;
+  homeDirectory = config.users.users.${primaryUser}.home;
+in
 {
   # Determinate Nix manages the Nix daemon and /etc/nix/nix.conf.
   nix.enable = false;
 
   nixpkgs.config.allowUnfree = true;
-
-  system.primaryUser = "mg";
-  system.stateVersion = 6;
-
-  users.users.mg = {
-    name = "mg";
-    home = "/Users/mg";
-  };
 
   programs.zsh.enable = true;
 
@@ -116,7 +113,7 @@
         UpdatePeriod = 1;
       };
       "org.hammerspoon.Hammerspoon" = {
-        MJConfigFile = "/Users/mg/.config/hammerspoon/init.lua";
+        MJConfigFile = "${homeDirectory}/.config/hammerspoon/init.lua";
       };
     };
   };
@@ -126,37 +123,46 @@
     pmset -c sleep 0
   '';
 
-  # Self-updating tools installed outside nixpkgs (defined in nix/external-tools.nix).
-  home-manager.users.mg.externalTools = {
-    opencode.enable = true;
-    pi.enable = true;
-  };
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    backupFileExtension = "hm-bak";
+    users.${primaryUser} = {
+      imports = [ ./common.nix ];
 
-  # macOS-specific CLI tools (migrated from mac/Brewfile; shared tools live in common.nix).
-  home-manager.users.mg.home.packages = with pkgs; [
-    blueutil
-    bun
-    fswatch
-    git-filter-repo
-    glab
-    graphviz
-    imagemagick
-    iproute2mac
-    k9s
-    kubernetes-helm
-    lua-language-server
-    m1ddc
-    mise
-    mkcert
-    moreutils
-    mosh
-    ninja
-    pandoc
-    ty
-    universal-ctags
-    watch
-    wireguard-tools
-    yarn
-    zellij
-  ];
+      # Self-updating tools installed outside nixpkgs (defined in nix/external-tools.nix).
+      externalTools = {
+        opencode.enable = true;
+        pi.enable = true;
+      };
+
+      # macOS-specific CLI tools (shared tools live in common.nix).
+      home.packages = with pkgs; [
+        blueutil
+        bun
+        fswatch
+        git-filter-repo
+        glab
+        graphviz
+        imagemagick
+        iproute2mac
+        k9s
+        kubernetes-helm
+        lua-language-server
+        m1ddc
+        mise
+        mkcert
+        moreutils
+        mosh
+        ninja
+        pandoc
+        ty
+        universal-ctags
+        watch
+        wireguard-tools
+        yarn
+        zellij
+      ];
+    };
+  };
 }

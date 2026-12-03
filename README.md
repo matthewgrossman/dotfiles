@@ -18,6 +18,10 @@ Subsequent updates (packages, casks, macOS defaults) are just:
 sudo -H darwin-rebuild switch --flake ~/dotfiles#mac
 ```
 
+For another Mac, import this flake's `darwinModules.default` from a separate
+profile and set `system.primaryUser`, that user's `users.users.<name>.home`,
+and `system.stateVersion`.
+
 The first casks installed are `google-drive` and `keepassxc` to unblock logins:
 1. Sign into Google Drive
 1. Open KeePassXC with `gdrive://sync/pwdb.kdbx`
