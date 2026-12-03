@@ -10,6 +10,7 @@ SKILLS=(
   "herdrdev/herdr herdr"
   "humanlayer/skills show-me"
   "vercel-labs/open-agents code-review"
+  "https://github.com/cursor/plugins/tree/main/cursor-team-kit/skills/thermo-nuclear-code-quality-review thermo-nuclear-code-quality-review"
 )
 AGENTS=(claude-code opencode)
 
