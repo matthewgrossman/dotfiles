@@ -48,7 +48,6 @@ if [ -z "$NVIM" ]; then
     export PATH="$GOPATH/bin:$PATH"
     export PATH="$HOME/bin:$PATH"
     export PATH="/usr/local/opt/llvm/bin:$PATH"
-    export PATH="$HOMEBREW_PREFIX/opt/gnu-tar/libexec/gnubin:$PATH"
     # Keep Nix profiles and OpenCode ahead of Homebrew/system bins.
     for _p in "/nix/var/nix/profiles/default/bin" "/run/current-system/sw/bin" "$HOME/.nix-profile/bin" "/etc/profiles/per-user/$USER/bin" "$HOME/.opencode/bin"; do
         [[ -d "$_p" ]] && export PATH="$_p:$PATH"
@@ -185,12 +184,7 @@ done
 unset _plugin _dir
 # zprof
 
-[[ -f "$HOME/.local/bin/env" ]] && source "$HOME/.local/bin/env"
-
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 
-# opencode
-export PATH="$HOME/.opencode/bin:$PATH"
-
-# bun global installs (bun itself comes from Homebrew)
+# bun global installs
 export PATH="$HOME/.bun/bin:$PATH"

@@ -208,10 +208,16 @@ WF = hs.window.filter.new()
 -- I did this to keep the arguments on the same line as the program we're launching,
 -- a purely aesthetic move
 
+local BLUEUTIL = hs.execute('command -v blueutil', true):match('[^\n]+')
+
 -- disable bluetooth and store the currently connected devices in `ConnectedDevices`
 local disableBluetooth = function()
+  if not BLUEUTIL then
+    print('blueutil not found on PATH')
+    return
+  end
   hs.task
-    .new('/opt/homebrew/bin/blueutil', nil, { '--connected', '--format', 'json' })
+    .new(BLUEUTIL, nil, { '--connected', '--format', 'json' })
     :setCallback(function(_, stdOut, _)
       ConnectedDevices = hs.json.decode(stdOut)
       for _, device in ipairs(ConnectedDevices) do
@@ -219,7 +225,7 @@ local disableBluetooth = function()
       end
 
       hs.task
-        .new('/opt/homebrew/bin/blueutil', nil, { '--power', '0' })
+        .new(BLUEUTIL, nil, { '--power', '0' })
         :setCallback(function()
           print('Disabled bluetooth')
         end)
@@ -230,13 +236,17 @@ end
 
 -- reenable bluetooth and connect to devices in `ConnectedDevices`
 local enableBluetooth = function()
+  if not BLUEUTIL then
+    print('blueutil not found on PATH')
+    return
+  end
   hs.task
-    .new('/opt/homebrew/bin/blueutil', nil, { '--power', '1' })
+    .new(BLUEUTIL, nil, { '--power', '1' })
     :setCallback(function()
       for _, device in ipairs(ConnectedDevices) do
         print('Connecting to device: ' .. device['name'] .. ', ' .. device['address'] .. '...')
         hs.task
-          .new('/opt/homebrew/bin/blueutil', nil, { '--connect', device['address'] })
+          .new(BLUEUTIL, nil, { '--connect', device['address'] })
           :setCallback(function(exitCode, _, _)
             if exitCode == 1 then
               print('Failed to connect to device: ' .. device['name'] .. ', ' .. device['address'] .. '!')

@@ -3,7 +3,7 @@ local BRIGHTNESS_PRESETS = { 1, 50, 100 }
 
 local function setBrightness(screen, percent)
   if not M1DDC then
-    hs.alert.show('m1ddc not found on your PATH (brew install m1ddc, then reload Hammerspoon)')
+    hs.alert.show('m1ddc not found on your PATH (install via nix-darwin, then reload Hammerspoon)')
     return
   end
 

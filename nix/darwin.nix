@@ -36,6 +36,9 @@
     taps = [
       "penso/tap"
     ];
+    brews = [
+      "mas"
+    ];
     casks = [
       # Unblocks other logins
       "google-drive"
