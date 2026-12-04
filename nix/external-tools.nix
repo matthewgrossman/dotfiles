@@ -19,6 +19,7 @@ in
   options.externalTools = {
     opencode.enable = lib.mkEnableOption "OpenCode via its official self-updating installer";
     pi.enable = lib.mkEnableOption "pi via its official installer";
+    codex.enable = lib.mkEnableOption "Codex CLI via its official self-updating installer";
   };
 
   config = lib.mkMerge [
@@ -44,6 +45,20 @@ in
           # The installer needs Node.js and npm, which may not be on PATH yet.
           run env PATH="${installerPath}:${lib.makeBinPath [ pkgs.nodejs ]}:$PATH" \
             ${lib.getExe pkgs.bash} -c '${lib.getExe pkgs.curl} -fsSL https://pi.dev/install.sh | ${lib.getExe pkgs.bash}'
+        fi
+      '';
+    })
+
+    # nixpkgs' codex trails upstream releases, which come out several times a week.
+    (lib.mkIf cfg.codex.enable {
+      home.sessionPath = [ "$HOME/.local/bin" ];
+
+      # Bootstrap Codex via its official self-updating installer when not yet present.
+      home.activation.installCodex = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        if [ ! -x "$HOME/.local/bin/codex" ]; then
+          # ~/.local/bin on PATH stops the installer from editing shell profiles.
+          run env PATH="$HOME/.local/bin:${installerPath}:$PATH" CODEX_NON_INTERACTIVE=1 \
+            ${lib.getExe pkgs.bash} -c '${lib.getExe pkgs.curl} -fsSL https://chatgpt.com/codex/install.sh | ${lib.getExe pkgs.bash}'
         fi
       '';
     })

@@ -147,6 +147,7 @@ in
       externalTools = {
         opencode.enable = true;
         pi.enable = true;
+        codex.enable = true;
       };
 
       # macOS-specific CLI tools (shared tools live in common.nix).

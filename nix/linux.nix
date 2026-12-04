@@ -11,6 +11,7 @@
   externalTools = {
     opencode.enable = true;
     pi.enable = true;
+    codex.enable = true;
   };
 
   # Distributions don't always ship zsh; linux/setup.sh makes this the login shell.
