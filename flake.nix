@@ -16,11 +16,25 @@
   outputs =
     {
       self,
+      nixpkgs,
       nix-darwin,
       home-manager,
       ...
     }:
     {
+      # Linux hosts, named by username so `home-manager switch --flake ~/dotfiles`
+      # picks the entry for $USER.
+      homeConfigurations = nixpkgs.lib.genAttrs [ "mg" "mgrossman" ] (
+        username:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          modules = [
+            ./nix/linux.nix
+            { home.username = username; }
+          ];
+        }
+      );
+
       homeManagerModules = {
         common = ./nix/common.nix;
         externalTools = ./nix/external-tools.nix;

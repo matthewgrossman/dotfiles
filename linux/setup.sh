@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Set up a Linux machine: install Determinate Nix if missing, then activate
-# standalone Home Manager from the given flake's homeConfigurations entry. That
-# config imports this repo's homeManagerModules.default and sets
-# xdg.configFile."dotfiles/flake".text to its own flake for `renix`.
-# Safe to re-run. Afterwards, rebuild with `renix`.
+# Set up a Linux machine: install Determinate Nix if missing, activate
+# standalone Home Manager, and make its zsh the login shell. Takes the flake to
+# activate; defaults to this repo's entry for $USER (see flake.nix). Safe to
+# re-run. Afterwards, rebuild with `renix`.
+#   ~/dotfiles/linux/setup.sh
 #   ~/dotfiles/linux/setup.sh ~/somewhere#my-host
 set -euo pipefail
 
-flake="${1:-}"
+flake="${1:-$HOME/dotfiles#$USER}"
 if [[ "$flake" != *#* ]]; then
-    echo "usage: $0 FLAKE#CONFIG" >&2
+    echo "usage: $0 [FLAKE#CONFIG]" >&2
     exit 2
 fi
 
@@ -23,3 +23,9 @@ fi
 generation=$("$nix" build --no-link --print-out-paths \
     "${flake%%#*}#homeConfigurations.\"${flake#*#}\".activationPackage")
 "$generation/home-path/bin/home-manager" switch -b before-home-manager --flake "$flake"
+
+zsh="$HOME/.nix-profile/bin/zsh"
+if [[ -x "$zsh" && "$(getent passwd "$USER" | cut -d: -f7)" != "$zsh" ]]; then
+    grep -qxF "$zsh" /etc/shells || echo "$zsh" | sudo tee -a /etc/shells >/dev/null
+    sudo chsh -s "$zsh" "$USER"
+fi

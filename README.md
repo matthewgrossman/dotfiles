@@ -252,21 +252,24 @@ There are some apps that can't be installed via that script:
 - AMD Chipset Driver ("Adrenalin")
 
 ## linux (Home Manager)
-A Linux machine uses standalone Home Manager from its own flake. That flake has
-a `homeConfigurations.<name>` entry that imports this repo's
-`homeManagerModules.default` and records itself for `renix`:
-
-```nix
-xdg.configFile."dotfiles/flake".text = "/home/me/somewhere#my-host";
-```
-
-Then clone this repo and run the setup script with that flake. It installs
-Determinate Nix if missing and activates Home Manager, backing up any files in
-the way with a `.before-home-manager` suffix. After that, rebuild with `renix`.
+Linux hosts use standalone Home Manager. `flake.nix` has an x86_64 entry for
+each of my usernames (`mg`, `mgrossman`), built from `nix/linux.nix`, and
+setup picks the one for `$USER`:
 
 ```sh
-~/dotfiles/setup.sh ~/somewhere#my-host
+sudo apt-get install -y git   # if missing
+git clone https://github.com/matthewgrossman/dotfiles.git ~/dotfiles
+~/dotfiles/setup.sh
 ```
+
+It installs Determinate Nix if missing, activates Home Manager (renaming files
+in the way with a `.before-home-manager` suffix), and makes Home Manager's zsh
+the login shell. After that, rebuild with `renix`.
+
+A host needing its own setup can use a separate flake whose
+`homeConfigurations` entry imports `nix/linux.nix` (or
+`homeManagerModules.default`) and sets `xdg.configFile."dotfiles/flake".text`
+to itself, then run `~/dotfiles/setup.sh ~/somewhere#my-host`.
 
 ## wsl2 / ubuntu (older apt-based setup)
 1. Ensure you have github-allowlisted ssh keys
