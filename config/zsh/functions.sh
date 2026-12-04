@@ -313,16 +313,21 @@ wt-prune() {
     wt remove "${(@f)selected}"
 }
 
-# rebuild this Mac from the flake its nix-darwin profile recorded in ~/.config/dotfiles/flake;
-# extra args pass through, e.g. `renix --override-input dotfiles ~/dotfiles`
+# rebuild this host from the flake its Home Manager config recorded in
+# ~/.config/dotfiles/flake: nix-darwin on Macs, standalone Home Manager elsewhere.
+# Extra args pass through, e.g. `renix --override-input dotfiles ~/dotfiles`
 renix() {
     local flake file="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/flake"
     if [[ ! -r "$file" ]]; then
-        echo "renix: $file is missing; run darwin-rebuild with --flake once" >&2
+        echo "renix: $file is missing; run darwin-rebuild or home-manager switch with --flake once" >&2
         return 1
     fi
     flake=$(<"$file")
-    sudo -H darwin-rebuild switch --flake "$flake" "$@"
+    if command -v darwin-rebuild >/dev/null 2>&1; then
+        sudo -H darwin-rebuild switch --flake "$flake" "$@"
+    else
+        home-manager switch --flake "$flake" "$@"
+    fi
 }
 
 alias kgpu='kubectl view-allocations -r nvidia.com/gpu'
