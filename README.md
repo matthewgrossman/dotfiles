@@ -1,27 +1,28 @@
 ## macos
 ### Bootstrapping a new Mac
 1. Sign in to Apple ID and start any macOS updates.
-1. Install Homebrew via [brew.sh](https://brew.sh) (used by `nix-darwin` for GUI casks and Mac App Store apps).
-1. Install Determinate Nix:
-   ```sh
-   curl -fsSL https://install.determinate.systems/nix | sh -s -- install
-   ```
-1. Clone this repo and run the setup script:
+1. Clone this repo (`git` prompts to install the Command Line Tools) and
+   install the prerequisites, Homebrew and Determinate Nix:
    ```sh
    git clone https://github.com/matthewgrossman/dotfiles.git ~/dotfiles
+   ~/dotfiles/bootstrap.sh
+   ```
+1. In a new terminal, activate this Mac's nix-darwin setup. The personal Mac
+   is the default; another Mac passes its own flake, e.g. the work Mac's
+   `~/dev/workfiles/nix-darwin#work`:
+   ```sh
    ~/dotfiles/mac/setup.sh
    ```
-   *(On the very first `nix-darwin` run, if prompted about existing `/etc/zshrc` or `/etc/bashrc`, rename them to `*.before-nix-darwin` and re-run.)*
+   *(If nix-darwin refuses to replace an existing `/etc/zshrc` or `/etc/bashrc`, rename them to `*.before-nix-darwin` and re-run.)*
 
-Subsequent updates (packages, casks, macOS defaults) are just:
-```sh
-sudo -H darwin-rebuild switch --flake ~/dotfiles#mac
-```
+After that, rebuild (packages, casks, macOS defaults) with `renix`. It reads
+the flake to use from `~/.config/dotfiles/flake`, which each setup writes.
 
 For another Mac, import this flake's `darwinModules.default` from a separate
 profile and set `system.primaryUser`, that user's `users.users.<name>.home`,
-and `system.stateVersion`. Casks only the personal Mac needs live in
-`nix/darwin-personal.nix`.
+`system.stateVersion`, and its flake in
+`home-manager.users.<name>.xdg.configFile."dotfiles/flake".text`. Casks only
+the personal Mac needs live in `nix/darwin-personal.nix`.
 
 The first casks installed are `google-drive` and `keepassxc` to unblock logins:
 1. Sign into Google Drive
