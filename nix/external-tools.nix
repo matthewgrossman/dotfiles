@@ -41,7 +41,8 @@ in
       # Bootstrap pi via its official installer when not yet present.
       home.activation.installPi = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         if [ ! -x "$HOME/.pi/agent/bin/pi" ] && [ ! -x "$HOME/bin/pi" ]; then
-          run env PATH="${installerPath}:$PATH" \
+          # The installer needs Node.js and npm, which may not be on PATH yet.
+          run env PATH="${installerPath}:${lib.makeBinPath [ pkgs.nodejs ]}:$PATH" \
             ${lib.getExe pkgs.bash} -c '${lib.getExe pkgs.curl} -fsSL https://pi.dev/install.sh | ${lib.getExe pkgs.bash}'
         fi
       '';
