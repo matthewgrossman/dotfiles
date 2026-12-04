@@ -15,6 +15,11 @@
 After that, rebuild (packages, casks, macOS defaults) with `renix`. It reads
 the flake to use from `~/.config/dotfiles/flake`, which each setup writes.
 
+Changes under `config/` apply immediately, since Home Manager links those files
+straight to this checkout. Changes under `nix/` or to `flake.nix` apply on the
+next `renix` (other machines `git pull` first). The work profiles pin dotfiles
+in their own lock file; see the workfiles README.
+
 For another Mac, import this flake's `darwinModules.default` from a separate
 profile and set `system.primaryUser`, that user's `users.users.<name>.home`,
 `system.stateVersion`, and its flake in
