@@ -22,6 +22,8 @@ fi
 # Use the home-manager pinned by the flake's lock file, not whatever is on PATH.
 generation=$("$nix" build --no-link --print-out-paths \
     "${flake%%#*}#homeConfigurations.\"${flake#*#}\".activationPackage")
+# A fresh Nix install hasn't created the per-user profile directory yet.
+mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles"
 "$generation/home-path/bin/home-manager" switch -b before-home-manager --flake "$flake"
 
 zsh="$HOME/.nix-profile/bin/zsh"
