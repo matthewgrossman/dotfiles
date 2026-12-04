@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Set up this machine with its OS's script; arguments pass through.
 #   ~/dotfiles/setup.sh                              # personal Mac or Linux
-#   ~/dotfiles/setup.sh ~/dev/workfiles/nix#work     # work Mac
+#   ~/dotfiles/setup.sh ~/dev/workfiles/nix#mac      # work Mac
 #   ~/dotfiles/setup.sh ~/dev/workfiles/nix#linux    # work Linux
 set -euo pipefail
 

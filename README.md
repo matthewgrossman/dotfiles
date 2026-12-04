@@ -4,7 +4,7 @@
 1. Clone this repo (`git` prompts to install the Command Line Tools) and run
    the setup script. It installs Homebrew and Determinate Nix if missing, then
    activates nix-darwin. The personal Mac is the default; another Mac passes
-   its own flake, e.g. the work Mac's `~/dev/workfiles/nix#work`:
+   its own flake, e.g. the work Mac's `~/dev/workfiles/nix#mac`:
    ```sh
    git clone https://github.com/matthewgrossman/dotfiles.git ~/dotfiles
    ~/dotfiles/setup.sh
