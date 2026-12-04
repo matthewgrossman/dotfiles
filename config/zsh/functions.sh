@@ -313,6 +313,18 @@ wt-prune() {
     wt remove "${(@f)selected}"
 }
 
+# rebuild this Mac from the flake its nix-darwin profile recorded in /etc/renix-flake;
+# extra args pass through, e.g. `renix --override-input dotfiles ~/dotfiles`
+renix() {
+    local flake
+    if [[ ! -r /etc/renix-flake ]]; then
+        echo "renix: /etc/renix-flake is missing; run darwin-rebuild with --flake once" >&2
+        return 1
+    fi
+    flake=$(</etc/renix-flake)
+    sudo -H darwin-rebuild switch --flake "$flake" "$@"
+}
+
 alias kgpu='kubectl view-allocations -r nvidia.com/gpu'
 alias ls="ls -AGltr"
 alias dotf='cd $HOME/dotfiles; wezterm cli set-tab-title "dotfiles" 2>/dev/null'
