@@ -44,17 +44,17 @@
       # home directory, and system.stateVersion.
       darwinModules.default = {
         imports = [
-          ./nix/mac.nix
+          ./nix/darwin.nix
           home-manager.darwinModules.home-manager
         ];
       };
 
       # Personal Apple Silicon Mac.
-      darwinConfigurations.mac = nix-darwin.lib.darwinSystem {
+      darwinConfigurations.darwin = nix-darwin.lib.darwinSystem {
         system = "aarch64-darwin";
         modules = [
           self.darwinModules.default
-          ./nix/personal/mac.nix
+          ./nix/personal/darwin.nix
           {
             system.primaryUser = "mg";
             system.stateVersion = 6;

@@ -3,11 +3,11 @@
 # apps through it, but can't install it) and Determinate Nix if missing, then
 # activate nix-darwin. Takes the flake to activate; defaults to this repo's
 # personal Mac. Safe to re-run. Afterwards, rebuild with `renix`.
-#   ~/dotfiles/mac/setup.sh
-#   ~/dotfiles/mac/setup.sh ~/dev/workfiles/nix#mac
+#   ~/dotfiles/darwin/setup.sh
+#   ~/dotfiles/darwin/setup.sh ~/dev/workfiles/nix#darwin
 set -euo pipefail
 
-flake="${1:-$HOME/dotfiles#mac}"
+flake="${1:-$HOME/dotfiles#darwin}"
 if [[ "$flake" != *#* ]]; then
     echo "usage: $0 [FLAKE#CONFIG]" >&2
     exit 2

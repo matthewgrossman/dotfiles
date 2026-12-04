@@ -4,12 +4,12 @@
 1. Clone this repo (`git` prompts to install the Command Line Tools) and run
    the setup script. It installs Homebrew and Determinate Nix if missing, then
    activates nix-darwin. The personal Mac is the default; another Mac passes
-   its own flake, e.g. the work Mac's `~/dev/workfiles/nix#mac`:
+   its own flake, e.g. the work Mac's `~/dev/workfiles/nix#darwin`:
    ```sh
    git clone https://github.com/matthewgrossman/dotfiles.git ~/dotfiles
    ~/dotfiles/setup.sh
    ```
-   `setup.sh` runs `mac/setup.sh` or `linux/setup.sh` depending on the OS.
+   `setup.sh` runs `darwin/setup.sh` or `linux/setup.sh` depending on the OS.
    *(If nix-darwin refuses to replace an existing `/etc/zshrc` or `/etc/bashrc`, rename them to `*.before-nix-darwin` and re-run.)*
 
 After that, rebuild (packages, casks, macOS defaults) with `renix`. It reads
@@ -24,7 +24,7 @@ For another Mac, import this flake's `darwinModules.default` from a separate
 profile and set `system.primaryUser`, that user's `users.users.<name>.home`,
 `system.stateVersion`, and its flake in
 `home-manager.users.<name>.xdg.configFile."dotfiles/flake".text`. Casks only
-the personal Mac needs live in `nix/personal/mac.nix`.
+the personal Mac needs live in `nix/personal/darwin.nix`.
 
 The first casks installed are `google-drive` and `keepassxc` to unblock logins:
 1. Sign into Google Drive
@@ -160,7 +160,7 @@ then back up and update every server, as when adding one. Caddy refuses to
 start with an empty `clients.pem`, so to revoke the last device, stop the
 servers instead.
 
-`nix/mac.nix` handles most macOS defaults, but AFAIK these still require manual clicking:
+`nix/darwin.nix` handles most macOS defaults, but AFAIK these still require manual clicking:
 1. Disable cmd-space for spotlight in keyboard settings (and modify alfred to use this instead)
 1. Map Caps Lock to Control in System Settings > Keyboard > Keyboard Shortcuts > Modifier Keys
 1. Select the denser scaled resolution in System Settings > Displays

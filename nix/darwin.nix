@@ -47,7 +47,7 @@ in
     nerd-fonts.symbols-only
   ];
 
-  # GUI apps and Mac App Store apps (from mac/Brewfile)
+  # GUI apps and Mac App Store apps
   homebrew = {
     enable = true;
     taps = [
@@ -91,7 +91,7 @@ in
     };
   };
 
-  # Declarative macOS defaults (from mac/mac_defaults.sh + mac/setup.sh)
+  # Declarative macOS defaults
   system.defaults = {
     NSGlobalDomain = {
       ApplePressAndHoldEnabled = false;
