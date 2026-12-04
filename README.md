@@ -7,8 +7,9 @@
    its own flake, e.g. the work Mac's `~/dev/workfiles/nix-darwin#work`:
    ```sh
    git clone https://github.com/matthewgrossman/dotfiles.git ~/dotfiles
-   ~/dotfiles/mac/setup.sh
+   ~/dotfiles/setup.sh
    ```
+   `setup.sh` runs `mac/setup.sh` or `linux/setup.sh` depending on the OS.
    *(If nix-darwin refuses to replace an existing `/etc/zshrc` or `/etc/bashrc`, rename them to `*.before-nix-darwin` and re-run.)*
 
 After that, rebuild (packages, casks, macOS defaults) with `renix`. It reads
@@ -250,7 +251,24 @@ There are some apps that can't be installed via that script:
 - The NVIDIA app
 - AMD Chipset Driver ("Adrenalin")
 
-## wsl2 / ubuntu
+## linux (Home Manager)
+A Linux machine uses standalone Home Manager from its own flake. That flake has
+a `homeConfigurations.<name>` entry that imports this repo's
+`homeManagerModules.default` and records itself for `renix`:
+
+```nix
+xdg.configFile."dotfiles/flake".text = "/home/me/somewhere#my-host";
+```
+
+Then clone this repo and run the setup script with that flake. It installs
+Determinate Nix if missing and activates Home Manager, backing up any files in
+the way with a `.before-home-manager` suffix. After that, rebuild with `renix`.
+
+```sh
+~/dotfiles/setup.sh ~/somewhere#my-host
+```
+
+## wsl2 / ubuntu (older apt-based setup)
 1. Ensure you have github-allowlisted ssh keys
 1. Run the following:
 ```bash
