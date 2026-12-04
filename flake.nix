@@ -44,7 +44,7 @@
       # home directory, and system.stateVersion.
       darwinModules.default = {
         imports = [
-          ./nix/darwin.nix
+          ./nix/mac.nix
           home-manager.darwinModules.home-manager
         ];
       };
@@ -54,7 +54,7 @@
         system = "aarch64-darwin";
         modules = [
           self.darwinModules.default
-          ./nix/personal/darwin.nix
+          ./nix/personal/mac.nix
           {
             system.primaryUser = "mg";
             system.stateVersion = 6;

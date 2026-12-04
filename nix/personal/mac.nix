@@ -1,4 +1,4 @@
-# Personal-Mac-only additions on top of the shared nix/darwin.nix.
+# Personal-Mac-only additions on top of the shared nix/mac.nix.
 { config, ... }:
 let
   primaryUser = config.system.primaryUser;

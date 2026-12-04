@@ -24,7 +24,7 @@ For another Mac, import this flake's `darwinModules.default` from a separate
 profile and set `system.primaryUser`, that user's `users.users.<name>.home`,
 `system.stateVersion`, and its flake in
 `home-manager.users.<name>.xdg.configFile."dotfiles/flake".text`. Casks only
-the personal Mac needs live in `nix/personal/darwin.nix`.
+the personal Mac needs live in `nix/personal/mac.nix`.
 
 The first casks installed are `google-drive` and `keepassxc` to unblock logins:
 1. Sign into Google Drive
@@ -160,7 +160,7 @@ then back up and update every server, as when adding one. Caddy refuses to
 start with an empty `clients.pem`, so to revoke the last device, stop the
 servers instead.
 
-`nix/darwin.nix` handles most macOS defaults, but AFAIK these still require manual clicking:
+`nix/mac.nix` handles most macOS defaults, but AFAIK these still require manual clicking:
 1. Disable cmd-space for spotlight in keyboard settings (and modify alfred to use this instead)
 1. Map Caps Lock to Control in System Settings > Keyboard > Keyboard Shortcuts > Modifier Keys
 1. Select the denser scaled resolution in System Settings > Displays
