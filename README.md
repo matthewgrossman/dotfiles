@@ -4,7 +4,7 @@
 1. Clone this repo (`git` prompts to install the Command Line Tools) and run
    the setup script. It installs Homebrew and Determinate Nix if missing, then
    activates nix-darwin. The personal Mac is the default; another Mac passes
-   its own flake, e.g. the work Mac's `~/dev/workfiles/nix-darwin#work`:
+   its own flake, e.g. the work Mac's `~/dev/workfiles/nix#work`:
    ```sh
    git clone https://github.com/matthewgrossman/dotfiles.git ~/dotfiles
    ~/dotfiles/setup.sh
@@ -252,9 +252,9 @@ There are some apps that can't be installed via that script:
 - AMD Chipset Driver ("Adrenalin")
 
 ## linux (Home Manager)
-Linux hosts use standalone Home Manager. `flake.nix` has an x86_64 entry for
-each of my usernames (`mg`, `mgrossman`), built from `nix/linux.nix`, and
-setup picks the one for `$USER`:
+Linux hosts use standalone Home Manager, split like the Macs: the shared
+`homeManagerModules.linux` (`nix/linux.nix`), plus `nix/linux-personal.nix`
+for the personal x86_64 machine (`#linux`, user `mg`):
 
 ```sh
 sudo apt-get install -y git   # if missing
@@ -266,10 +266,11 @@ It installs Determinate Nix if missing, activates Home Manager (renaming files
 in the way with a `.before-home-manager` suffix), and makes Home Manager's zsh
 the login shell. After that, rebuild with `renix`.
 
-A host needing its own setup can use a separate flake whose
-`homeConfigurations` entry imports `nix/linux.nix` (or
-`homeManagerModules.default`) and sets `xdg.configFile."dotfiles/flake".text`
-to itself, then run `~/dotfiles/setup.sh ~/somewhere#my-host`.
+Another Linux profile imports `homeManagerModules.linux` from a separate flake
+and sets `home.username` and its own flake in
+`xdg.configFile."dotfiles/flake".text`, then runs
+`~/dotfiles/setup.sh <flake>#<name>`, e.g. the work hosts'
+`~/dev/workfiles/nix#linux`.
 
 ## wsl2 / ubuntu (older apt-based setup)
 1. Ensure you have github-allowlisted ssh keys
