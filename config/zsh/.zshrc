@@ -16,8 +16,6 @@ compinit -C
 if [[ "$(uname)" == "Linux" ]]; then
     # linux via `apt`
     HOMEBREW_PREFIX="/usr"
-    source /usr/share/doc/fzf/examples/key-bindings.zsh
-    source /usr/share/doc/fzf/examples/completion.zsh
     [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]] && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
     alias ls='ls --color=auto'
     if [[ -n "WSL_DISTRO_NAME" ]]; then

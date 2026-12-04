@@ -22,23 +22,22 @@
       ...
     }:
     {
-      # Linux hosts, named by username so `home-manager switch --flake ~/dotfiles`
-      # picks the entry for $USER.
-      homeConfigurations = nixpkgs.lib.genAttrs [ "mg" "mgrossman" ] (
-        username:
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.x86_64-linux;
-          modules = [
-            ./nix/linux.nix
-            { home.username = username; }
-          ];
-        }
-      );
-
       homeManagerModules = {
         common = ./nix/common.nix;
         externalTools = ./nix/external-tools.nix;
         default = ./nix/common.nix;
+        # Shared non-NixOS Linux setup. Each profile sets home.username.
+        linux = ./nix/linux.nix;
+      };
+
+      # Personal x86_64 Linux machine.
+      homeConfigurations.linux = home-manager.lib.homeManagerConfiguration {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        modules = [
+          self.homeManagerModules.linux
+          ./nix/linux-personal.nix
+          { home.username = "mg"; }
+        ];
       };
 
       # Shared macOS setup. Each profile sets system.primaryUser, that user's

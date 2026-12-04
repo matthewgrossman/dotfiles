@@ -4,7 +4,7 @@
 # activate nix-darwin. Takes the flake to activate; defaults to this repo's
 # personal Mac. Safe to re-run. Afterwards, rebuild with `renix`.
 #   ~/dotfiles/mac/setup.sh
-#   ~/dotfiles/mac/setup.sh ~/dev/workfiles/nix-darwin#work
+#   ~/dotfiles/mac/setup.sh ~/dev/workfiles/nix#work
 set -euo pipefail
 
 flake="${1:-$HOME/dotfiles#mac}"

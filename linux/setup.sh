@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Set up a Linux machine: install Determinate Nix if missing, activate
 # standalone Home Manager, and make its zsh the login shell. Takes the flake to
-# activate; defaults to this repo's entry for $USER (see flake.nix). Safe to
-# re-run. Afterwards, rebuild with `renix`.
+# activate; defaults to this repo's personal Linux machine. Safe to re-run.
+# Afterwards, rebuild with `renix`.
 #   ~/dotfiles/linux/setup.sh
-#   ~/dotfiles/linux/setup.sh ~/somewhere#my-host
+#   ~/dotfiles/linux/setup.sh ~/dev/workfiles/nix#linux
 set -euo pipefail
 
-flake="${1:-$HOME/dotfiles#$USER}"
+flake="${1:-$HOME/dotfiles#linux}"
 if [[ "$flake" != *#* ]]; then
     echo "usage: $0 [FLAKE#CONFIG]" >&2
     exit 2

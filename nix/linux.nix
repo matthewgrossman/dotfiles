@@ -1,9 +1,7 @@
-# Standalone Home Manager on non-NixOS Linux hosts, on top of common.nix.
-{
-  config,
-  pkgs,
-  ...
-}:
+# Shared standalone Home Manager setup for non-NixOS Linux hosts, on top of
+# common.nix. Each profile sets home.username and records its own flake in
+# xdg.configFile."dotfiles/flake" for `renix`.
+{ pkgs, ... }:
 {
   imports = [ ./common.nix ];
 
@@ -17,8 +15,4 @@
 
   # Distributions don't always ship zsh; linux/setup.sh makes this the login shell.
   home.packages = [ pkgs.zsh ];
-
-  # Read by `renix` (config/zsh/functions.sh).
-  xdg.configFile."dotfiles/flake".text =
-    "${config.home.homeDirectory}/dotfiles#${config.home.username}";
 }
