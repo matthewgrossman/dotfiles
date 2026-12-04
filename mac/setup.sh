@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# First nix-darwin activation, after ./bootstrap.sh. Takes the flake to build;
-# defaults to this repo's personal Mac. Afterwards, rebuild with `renix`.
+# Set up a Mac: install Homebrew (nix-darwin manages casks and Mac App Store
+# apps through it, but can't install it) and Determinate Nix if missing, then
+# activate nix-darwin. Takes the flake to activate; defaults to this repo's
+# personal Mac. Safe to re-run. Afterwards, rebuild with `renix`.
 #   ~/dotfiles/mac/setup.sh
 #   ~/dotfiles/mac/setup.sh ~/dev/workfiles/nix-darwin#work
 set -euo pipefail
@@ -11,7 +13,17 @@ if [[ "$flake" != *#* ]]; then
     exit 2
 fi
 
+if [[ ! -x /opt/homebrew/bin/brew && ! -x /usr/local/bin/brew ]]; then
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+
+# Called by full path because a fresh install isn't on this shell's PATH yet.
+nix=/nix/var/nix/profiles/default/bin/nix
+if [[ ! -x "$nix" ]]; then
+    curl -fsSL https://install.determinate.systems/nix | sh -s -- install
+fi
+
 # Use the darwin-rebuild pinned by the flake's lock file, not whatever is on PATH.
-system=$(nix build --no-link --print-out-paths \
+system=$("$nix" build --no-link --print-out-paths \
     "${flake%%#*}#darwinConfigurations.\"${flake#*#}\".system")
 sudo -H "$system/sw/bin/darwin-rebuild" switch --flake "$flake"

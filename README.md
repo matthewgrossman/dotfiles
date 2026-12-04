@@ -1,16 +1,12 @@
 ## macos
 ### Bootstrapping a new Mac
 1. Sign in to Apple ID and start any macOS updates.
-1. Clone this repo (`git` prompts to install the Command Line Tools) and
-   install the prerequisites, Homebrew and Determinate Nix:
+1. Clone this repo (`git` prompts to install the Command Line Tools) and run
+   the setup script. It installs Homebrew and Determinate Nix if missing, then
+   activates nix-darwin. The personal Mac is the default; another Mac passes
+   its own flake, e.g. the work Mac's `~/dev/workfiles/nix-darwin#work`:
    ```sh
    git clone https://github.com/matthewgrossman/dotfiles.git ~/dotfiles
-   ~/dotfiles/bootstrap.sh
-   ```
-1. In a new terminal, activate this Mac's nix-darwin setup. The personal Mac
-   is the default; another Mac passes its own flake, e.g. the work Mac's
-   `~/dev/workfiles/nix-darwin#work`:
-   ```sh
    ~/dotfiles/mac/setup.sh
    ```
    *(If nix-darwin refuses to replace an existing `/etc/zshrc` or `/etc/bashrc`, rename them to `*.before-nix-darwin` and re-run.)*
