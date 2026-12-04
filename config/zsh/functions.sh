@@ -313,15 +313,15 @@ wt-prune() {
     wt remove "${(@f)selected}"
 }
 
-# rebuild this Mac from the flake its nix-darwin profile recorded in /etc/renix-flake;
+# rebuild this Mac from the flake its nix-darwin profile recorded in ~/.config/dotfiles/flake;
 # extra args pass through, e.g. `renix --override-input dotfiles ~/dotfiles`
 renix() {
-    local flake
-    if [[ ! -r /etc/renix-flake ]]; then
-        echo "renix: /etc/renix-flake is missing; run darwin-rebuild with --flake once" >&2
+    local flake file="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/flake"
+    if [[ ! -r "$file" ]]; then
+        echo "renix: $file is missing; run darwin-rebuild with --flake once" >&2
         return 1
     fi
-    flake=$(</etc/renix-flake)
+    flake=$(<"$file")
     sudo -H darwin-rebuild switch --flake "$flake" "$@"
 }
 

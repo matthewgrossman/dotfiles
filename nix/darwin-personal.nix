@@ -1,9 +1,12 @@
 # Personal-Mac-only additions on top of the shared nix/darwin.nix.
 { config, ... }:
+let
+  primaryUser = config.system.primaryUser;
+in
 {
   # Read by `renix` (config/zsh/functions.sh).
-  environment.etc."renix-flake".text =
-    "${config.users.users.${config.system.primaryUser}.home}/dotfiles#mac";
+  home-manager.users.${primaryUser}.xdg.configFile."dotfiles/flake".text =
+    "${config.users.users.${primaryUser}.home}/dotfiles#mac";
 
   homebrew.casks = [
     "balenaetcher"
