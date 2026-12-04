@@ -19,7 +19,7 @@ For another Mac, import this flake's `darwinModules.default` from a separate
 profile and set `system.primaryUser`, that user's `users.users.<name>.home`,
 `system.stateVersion`, and its flake in
 `home-manager.users.<name>.xdg.configFile."dotfiles/flake".text`. Casks only
-the personal Mac needs live in `nix/darwin-personal.nix`.
+the personal Mac needs live in `nix/personal/darwin.nix`.
 
 The first casks installed are `google-drive` and `keepassxc` to unblock logins:
 1. Sign into Google Drive
@@ -253,7 +253,7 @@ There are some apps that can't be installed via that script:
 
 ## linux (Home Manager)
 Linux hosts use standalone Home Manager, split like the Macs: the shared
-`homeManagerModules.linux` (`nix/linux.nix`), plus `nix/linux-personal.nix`
+`homeManagerModules.linux` (`nix/linux.nix`), plus `nix/personal/linux.nix`
 for the personal x86_64 machine (`#linux`, user `mg`):
 
 ```sh

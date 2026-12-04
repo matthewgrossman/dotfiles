@@ -35,7 +35,7 @@
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
         modules = [
           self.homeManagerModules.linux
-          ./nix/linux-personal.nix
+          ./nix/personal/linux.nix
           { home.username = "mg"; }
         ];
       };
@@ -54,7 +54,7 @@
         system = "aarch64-darwin";
         modules = [
           self.darwinModules.default
-          ./nix/darwin-personal.nix
+          ./nix/personal/darwin.nix
           {
             system.primaryUser = "mg";
             system.stateVersion = 6;
