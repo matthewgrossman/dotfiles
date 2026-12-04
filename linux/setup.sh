@@ -13,14 +13,15 @@ if [[ "$flake" != *#* ]]; then
     exit 2
 fi
 
-# Called by full path because a fresh install isn't on this shell's PATH yet.
-nix=/nix/var/nix/profiles/default/bin/nix
-if [[ ! -x "$nix" ]]; then
+if [[ ! -x /nix/var/nix/profiles/default/bin/nix ]]; then
     curl -fsSL https://install.determinate.systems/nix | sh -s -- install
 fi
+# A fresh install, or a non-interactive shell, may not have Nix on PATH yet;
+# home-manager calls it too.
+export PATH="/nix/var/nix/profiles/default/bin:$PATH"
 
 # Use the home-manager pinned by the flake's lock file, not whatever is on PATH.
-generation=$("$nix" build --no-link --print-out-paths \
+generation=$(nix build --no-link --print-out-paths \
     "${flake%%#*}#homeConfigurations.\"${flake#*#}\".activationPackage")
 # A fresh Nix install hasn't created the per-user profile directory yet.
 mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles"

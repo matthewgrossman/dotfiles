@@ -17,13 +17,14 @@ if [[ ! -x /opt/homebrew/bin/brew && ! -x /usr/local/bin/brew ]]; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
 
-# Called by full path because a fresh install isn't on this shell's PATH yet.
-nix=/nix/var/nix/profiles/default/bin/nix
-if [[ ! -x "$nix" ]]; then
+if [[ ! -x /nix/var/nix/profiles/default/bin/nix ]]; then
     curl -fsSL https://install.determinate.systems/nix | sh -s -- install
 fi
+# A fresh install, or a non-interactive shell, may not have Nix on PATH yet;
+# darwin-rebuild calls it too.
+export PATH="/nix/var/nix/profiles/default/bin:$PATH"
 
 # Use the darwin-rebuild pinned by the flake's lock file, not whatever is on PATH.
-system=$("$nix" build --no-link --print-out-paths \
+system=$(nix build --no-link --print-out-paths \
     "${flake%%#*}#darwinConfigurations.\"${flake#*#}\".system")
 sudo -H "$system/sw/bin/darwin-rebuild" switch --flake "$flake"
