@@ -12,8 +12,12 @@
    `setup.sh` runs `darwin/setup.sh` or `linux/setup.sh` depending on the OS.
    *(If nix-darwin refuses to replace an existing `/etc/zshrc` or `/etc/bashrc`, rename them to `*.before-nix-darwin` and re-run.)*
 
-After that, rebuild (packages, casks, macOS defaults) with `renix`. It reads
-the flake to use from `~/.config/dotfiles/flake`, which each setup writes.
+After that, rebuild with `renix`. It reads the flake to use from
+`~/.config/dotfiles/flake`, which each setup writes. On its own, `renix`
+applies only the Home Manager part (config files, CLI packages) in a few
+seconds, without sudo. On a Mac, `renix --system` runs the full
+`darwin-rebuild`, which is needed for casks, macOS defaults and other system
+settings.
 
 Changes under `config/` apply immediately, since Home Manager links those files
 straight to this checkout. Changes under `nix/` or to `flake.nix` apply on the

@@ -323,10 +323,18 @@ renix() {
         return 1
     fi
     flake=$(<"$file")
-    if command -v darwin-rebuild >/dev/null 2>&1; then
-        sudo -H darwin-rebuild switch --flake "$flake" "$@"
-    else
+    if ! command -v darwin-rebuild >/dev/null 2>&1; then
         home-manager switch --flake "$flake" "$@"
+    elif [[ "$1" == --system ]]; then
+        sudo -H darwin-rebuild switch --flake "$flake" "${@:2}"
+    else
+        # Run only the Home Manager part of the nix-darwin config, as
+        # darwin-rebuild would: config files and packages, without sudo or
+        # the system steps (Homebrew, macOS defaults).
+        local gen
+        gen=$(nix build --no-link --print-out-paths "$@" \
+            "${flake%%#*}#darwinConfigurations.\"${flake#*#}\".config.home-manager.users.\"$USER\".home.activationPackage") &&
+            HOME_MANAGER_BACKUP_EXT=hm-bak "$gen/activate" --driver-version 1
     fi
 }
 

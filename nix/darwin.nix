@@ -138,7 +138,9 @@ in
 
   home-manager = {
     useGlobalPkgs = true;
-    useUserPackages = true;
+    # Home Manager installs home.packages into ~/.nix-profile itself, so
+    # `renix` can apply them without a full darwin-rebuild.
+    useUserPackages = false;
     backupFileExtension = "hm-bak";
     users.${primaryUser} = {
       imports = [ ./common.nix ];
