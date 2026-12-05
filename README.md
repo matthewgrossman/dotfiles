@@ -188,10 +188,88 @@ Home Manager (`nix/links.nix`) links tracked files into `~/.config/herdr/` indiv
 generated defaults (`config-gpui.toml`), runtime data, and credentials outside Git.
 
 `config/herdr-app/` holds the Herdr desktop app's keys, settings, and the
-`my-main` layout (a clone of the shipped `main`) that
-hosts the `vimnav` mod. That mod gives ctrl-h/j/k/l to Vim when it is in the
-focused pane and otherwise moves between panes. Home Manager (`nix/links.nix`) links these files
-individually, because the app writes generated files next to them.
+`vimnav-*` mods. We use the shipped `main` layout as-is. Home Manager
+(`nix/links.nix`) links these files individually, because the app writes
+generated files next to them.
+
+### Herdr migration status (check this periodically)
+We're moving from the old stack (`herdr` TUI + herdr-gpui, `config/herdr/`) to
+the new Herdr app (`dev.herdr.app` + `hc`/herdr-core, `config/herdr-app/`).
+When asked to "check on Herdr", an agent should go through this list: look at
+the upstream items, report what changed, and propose the follow-ups below.
+The new app's own docs are `~/.config/herdr-app/AGENTS.md` (rewritten every
+release) and `hc --skill`. The `herdr*` agent skills describe the *old* stack.
+
+**1. Vim-aware ctrl-h/j/k/l is a workaround.** A `keys.json` binding can't
+depend on the focused program, so the logic lives in a mod. The usual way to
+host a mod (a block in the layout, receiving `<mod>.<command>`) needs a
+personal clone of `main`, which then never gets upstream layout updates. We
+did that before and don't want it. Instead each key is bound to
+`mod.open:vimnav-<action>`, which opens a 1×1 frameless overlay on any layout.
+It must be `"kind": "window"` in `mod.json`: the default dialog kind dims the
+whole window, which flickers on every keypress.
+The mod acts in `init()` and closes itself. Its action comes from the overlay
+id (`props().overlay` is `"mod-vimnav-left"`). All five
+`mods/vimnav-*/main.js` are symlinks to `mods/vimnav-left/main.js`.
+Constraints found along the way (0.1.20):
+- `mod.open` takes only a name, so it's one mod folder per action.
+- A mod's imports must resolve, after following symlinks, inside its own
+  folder ("resolves outside the application directory"), so the folders can't
+  share a helper file. Each needs a self-contained `main.js`. Symlinking that
+  entry file is fine, because only imports are checked.
+- Once an overlay closes, its pending async calls never resume, and pressing
+  the key again while it's open closes it (`mod.open` toggles). Navigation is
+  therefore synchronous. It uses `panes()[].program.key`, which trails
+  starting or quitting Vim by about 0.5 s, instead of `hc get`.
+- `pane.go` and `terminal.send_key` only work while the Herdr window is
+  frontmost, so scripted tests need it activated first.
+
+Upstream items to check (`gh issue view N -R herdrdev/herdr-app`,
+`gh pr view N -R herdrdev/herdr-app`, and the app's release notes in
+`~/.config/herdr-app/update-notes-cache.md`). As of 2026-12-04 the maintainer
+(ogulcancelik) hadn't commented on any of them, and outside PRs had mostly
+stopped being merged after 2026-11-24. His one statement on this topic
+([PR #422](https://github.com/herdrdev/herdr-app/pull/422), closing a
+built-in Vim-aware navigation PR) was "this should work as a mod with a
+keys.json mod section". Look for a maintainer reply first, not just merges.
+- [herdr-app#1554](https://github.com/herdrdev/herdr-app/pull/1554) (outside
+  PR, unreviewed, merge conflicts): `program:<key>` sections in `keys.json`.
+  This is the fix we want. Once released: delete the `vimnav-*` mods, bind
+  `ctrl-h/j/k/l` → `pane.go:*` in `global`, add `"program:nvim"` and
+  `"program:vim"` sections mapping `ctrl-h/j/k/l` → `"terminal"`, and rebind or
+  drop `ctrl-/ y` (copy terminal address). Neovim's side
+  (`config/nvim/lua/vendor/vim_herdr_navigation.lua`) already calls
+  `herdr-app do pane.go` at a split edge.
+- [herdr-app#745](https://github.com/herdrdev/herdr-app/issues/745) /
+  [#679](https://github.com/herdrdev/herdr-app/issues/679): the same request as
+  issues; watch for a different design landing instead of #1554.
+- [herdr-app#1111](https://github.com/herdrdev/herdr-app/issues/1111):
+  background mods that run without a layout block. This would let one
+  `vimnav` mod take `vimnav.<command>` keys on the shipped `main`, replacing
+  the overlay trick.
+- Anything that changes `mod.open`, overlays, or how `keys.json` reaches
+  mods could break the overlay trick: after updates, press ctrl-h in a shell
+  pane and in a Neovim split to confirm it still works.
+
+**2. `keys.json` doesn't pick up new default shortcuts**, because we've edited
+it. After updates, diff it against the shipped
+`defaults/keys.macos.json` for the installed tag in herdrdev/herdr-app and add
+anything new.
+
+**3. Not migrated yet (deferred on purpose):**
+- OpenCode integrations still on the old `herdr` CLI / `HERDR_*` env vars:
+  `~/.config/opencode/herdr-opencode`, `plugins/opencode/herdr-title`,
+  `plugins/opencode/spork/herdr-tui.ts` (needs an `hc` placement), and the
+  `config/opencode/skills/herdr-orca` skill (`HERDR_WORKSPACE_ID`).
+- TUI plugins in `plugins/herdr/`: `pane-picker` (inserts `herdr <pane-id>`;
+  the app's equivalent would be `hc` addresses like `t7`) and `auto-alias`
+  (`hc run --name` probably covers it). `~/dev/herdr-openshell` needs porting
+  or dropping.
+- Cleanup once the old stack is retired: the `penso/tap/herdr-gpui` cask in
+  `nix/darwin.nix`, `config/herdr/`, its `nix/links.nix` entries, the stale
+  `~/.config/herdr/plugins/config/*` folders, and the old-stack text at the
+  top of this section. The new app and `hc` are installed by their own
+  installers and update themselves; nothing in Nix manages them.
 
 ## Rex
 `config/rex/init.lua` carries over the Herdr keybindings that differ from Rex's

@@ -5,5 +5,8 @@
   },
   "font_size": 16.0,
   "minimum_contrast": 1.0,
-  "appearance": "dark"
+  "appearance": "dark",
+  "worktrees": {
+    "directory": "~/dev/worktrees"
+  }
 }

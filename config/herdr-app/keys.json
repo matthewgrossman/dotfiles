@@ -2,6 +2,7 @@
   "global": {
     "cmd-q": "app.quit",
     "cmd-h": "app.hide",
+    "cmd-m": "window.minimize",
     "cmd-alt-h": "app.hide_others",
     "cmd-t": "tab.new",
     "cmd-w": "tab.close",
@@ -62,14 +63,17 @@
     "cmd-j": "space.next",
     "cmd-k": "space.prev",
     "ctrl-;": "pane.zoom",
-    "ctrl-h": "pane.go:left",
-    "ctrl-j": "pane.go:down",
-    "ctrl-k": "pane.go:up",
-    "ctrl-l": "pane.go:right"
+    "ctrl-h": "mod.open:vimnav-left",
+    "ctrl-j": "mod.open:vimnav-down",
+    "ctrl-k": "mod.open:vimnav-up",
+    "ctrl-l": "mod.open:vimnav-right",
+    "ctrl-/ y": "mod.open:vimnav-copy-id"
   },
   "terminal": {
     "cmd-c": "terminal.copy",
     "cmd-v": "terminal.paste",
+    "cmd-f": "terminal.search",
+    "cmd-a": "terminal.select_all",
     "ctrl-v": "terminal.paste_image",
     "alt-left": "send:\u001bb",
     "alt-right": "send:\u001bf",
@@ -77,12 +81,5 @@
     "cmd-left": "send:\u0001",
     "cmd-right": "send:\u0005",
     "cmd-backspace": "send:\u0015"
-  },
-  "layout:my-main": {
-    "ctrl-h": "vimnav.left",
-    "ctrl-j": "vimnav.down",
-    "ctrl-k": "vimnav.up",
-    "ctrl-l": "vimnav.right",
-    "ctrl-/ y": "vimnav.copy-id"
   }
 }
