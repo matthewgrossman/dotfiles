@@ -1,0 +1,18 @@
+# Applying changes
+
+After a change, tell the user what (if anything) they need to run:
+
+| Change | Run |
+|---|---|
+| Edit an existing file under `config/` | Nothing; the files are symlinked |
+| Add, remove or rename a file under `config/` | `git add` it, then `renix` |
+| CLI package (`home.packages`), `externalTools`, other Home Manager settings in `nix/` | `renix` |
+| Homebrew cask or brew, macOS defaults, other nix-darwin settings (`nix/darwin.nix` outside the `home-manager` block) | `renix --system` (asks for sudo) |
+
+- `renix` builds from the local checkout, uncommitted changes included, but Nix
+  only sees files git tracks, so new files need `git add` first.
+- On Linux there is no `--system`; `renix` covers everything.
+- Work machines layer `~/dev/workfiles/nix` on top of this repo and build it
+  against the local `~/dotfiles` too. `renix --pinned` uses the dotfiles commit
+  in the workfiles lock instead. Other machines get changes after a push, a
+  `git pull`, and `renix`.
