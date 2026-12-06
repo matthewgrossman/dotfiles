@@ -19,10 +19,13 @@ seconds, without sudo. On a Mac, `renix --system` runs the full
 `darwin-rebuild`, which is needed for casks, macOS defaults and other system
 settings.
 
-Changes under `config/` apply immediately, since Home Manager links those files
-straight to this checkout. Changes under `nix/` or to `flake.nix` apply on the
-next `renix` (other machines `git pull` first). The work profiles pin dotfiles
-in their own lock file; see the workfiles README.
+Edits to existing files under `config/` apply immediately, since Home Manager
+links those files straight to this checkout. Adding or removing files there,
+and changes under `nix/` or to `flake.nix`, apply on the next `renix` (other
+machines `git pull` first). The work profiles pin dotfiles in their own lock
+file, but `renix` builds them against `~/dotfiles` as it is, uncommitted
+changes included; `renix --pinned` uses the locked commit. See the workfiles
+README.
 
 For another Mac, import this flake's `darwinModules.default` from a separate
 profile and set `system.primaryUser`, that user's `users.users.<name>.home`,

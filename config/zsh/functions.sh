@@ -315,18 +315,30 @@ wt-prune() {
 
 # rebuild this host from the flake its Home Manager config recorded in
 # ~/.config/dotfiles/flake: nix-darwin on Macs, standalone Home Manager elsewhere.
-# Extra args pass through, e.g. `renix --override-input dotfiles ~/dotfiles`
+# Flakes with a `dotfiles` input (workfiles) build against the ~/dotfiles
+# checkout, uncommitted changes included; --pinned uses the locked commit.
+# --system runs the full darwin-rebuild. Extra args pass through to nix.
 renix() {
     local flake file="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/flake"
+    local system=0 pinned=0
+    while [[ "$1" == --system || "$1" == --pinned ]]; do
+        [[ "$1" == --system ]] && system=1 || pinned=1
+        shift
+    done
     if [[ ! -r "$file" ]]; then
         echo "renix: $file is missing; run darwin-rebuild or home-manager switch with --flake once" >&2
         return 1
     fi
     flake=$(<"$file")
+    if (( ! pinned )) && [[ -d "$HOME/dotfiles" ]] &&
+        grep -q 'dotfiles.url' "${flake%%#*}/flake.nix" 2>/dev/null; then
+        echo "renix: using local ~/dotfiles (--pinned for the locked commit)" >&2
+        set -- --override-input dotfiles "path:$HOME/dotfiles" --no-write-lock-file "$@"
+    fi
     if ! command -v darwin-rebuild >/dev/null 2>&1; then
         home-manager switch --flake "$flake" "$@"
-    elif [[ "$1" == --system ]]; then
-        sudo -H darwin-rebuild switch --flake "$flake" "${@:2}"
+    elif (( system )); then
+        sudo -H darwin-rebuild switch --flake "$flake" "$@"
     else
         # Run only the Home Manager part of the nix-darwin config, as
         # darwin-rebuild would: config files and packages, without sudo or
