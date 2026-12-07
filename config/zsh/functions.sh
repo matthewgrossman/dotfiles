@@ -331,7 +331,7 @@ renix() {
     fi
     flake=$(<"$file")
     if (( ! pinned )) && [[ -d "$HOME/dotfiles" ]] &&
-        grep -q 'dotfiles.url' "${flake%%#*}/flake.nix" 2>/dev/null; then
+        grep -Eq 'dotfiles(\.url|[[:space:]]*=)' "${flake%%#*}/flake.nix" 2>/dev/null; then
         echo "renix: using local ~/dotfiles (--pinned for the locked commit)" >&2
         set -- --override-input dotfiles "git+file://$HOME/dotfiles" --no-write-lock-file "$@"
     fi

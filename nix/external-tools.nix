@@ -10,6 +10,9 @@ let
     pkgs.bash
     pkgs.coreutils
     pkgs.curl
+    pkgs.gawk
+    pkgs.gnugrep
+    pkgs.gnused
     pkgs.gnutar
     pkgs.gzip
     pkgs.unzip
