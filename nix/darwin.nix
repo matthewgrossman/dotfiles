@@ -68,7 +68,6 @@ in
       # Essentials
       "alfred"
       "betterdisplay"
-      "penso/tap/herdr-gpui"
       "zed"
       "firefox"
       "firefox@developer-edition"
@@ -78,7 +77,7 @@ in
       "spotify"
       "todoist-app"
       "uhk-agent"
-      "wezterm"
+      "herdr-app"
 
       # Other apps
       "chromedriver"
