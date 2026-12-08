@@ -11,23 +11,49 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Third-party agent skills (nix/third-party-skills.nix).
+    mattpocock-skills = {
+      url = "git+https://github.com/mattpocock/skills?shallow=1";
+      flake = false;
+    };
+    humanlayer-skills = {
+      url = "git+https://github.com/humanlayer/skills?shallow=1";
+      flake = false;
+    };
+    open-agents = {
+      url = "git+https://github.com/vercel-labs/open-agents?shallow=1";
+      flake = false;
+    };
+    cursor-plugins = {
+      url = "git+https://github.com/cursor/plugins?shallow=1";
+      flake = false;
+    };
   };
 
   outputs =
-    {
+    inputs@{
       self,
       nixpkgs,
       nix-darwin,
       home-manager,
       ...
     }:
+    let
+      thirdPartySkills = import ./nix/third-party-skills.nix inputs;
+    in
     {
       homeManagerModules = {
         common = ./nix/common.nix;
         externalTools = ./nix/external-tools.nix;
         default = ./nix/common.nix;
         # Shared non-NixOS Linux setup. Each profile sets home.username.
-        linux = ./nix/linux.nix;
+        linux = {
+          imports = [
+            ./nix/linux.nix
+            thirdPartySkills
+          ];
+        };
       };
 
       # Personal x86_64 Linux machine.
@@ -46,6 +72,7 @@
         imports = [
           ./nix/darwin.nix
           home-manager.darwinModules.home-manager
+          { home-manager.sharedModules = [ thirdPartySkills ]; }
         ];
       };
 

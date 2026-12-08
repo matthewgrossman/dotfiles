@@ -299,13 +299,17 @@ The theme, font size, appearance, and sounds are Rex app settings, not config.
 Set them in Rex's Settings window.
 
 ## Agent skills
-Run `./install-skills.sh` to install all local skills and the selected external
-skills globally for the configured agents. Requires Node.js and npm (`npx`).
-Local skills live in `skills/<name>/SKILL.md`; new ones are installed automatically
-without changing the script.
-Edit the `SKILLS` array to change the selection. Rerunning refreshes the listed
-skills without removing existing ones. The script then runs
-`~/dev/workfiles/install-skills.sh` if it exists.
+Home Manager (`nix/skills.nix`) links each skill into `~/.agents/skills`
+(OpenCode, Codex, Pi) and `~/.claude/skills` (Claude Code):
+
+- Local skills live in `skills/<name>/SKILL.md` and link to this checkout, so
+  edits apply immediately. A new skill needs `git add`, then `renix`.
+- Third-party skills are listed in `nix/third-party-skills.nix`, from repos
+  added as flake inputs in `flake.nix`. Update them with
+  `nix flake update <input>`, then `renix`.
+
+Removing a skill from either place and running `renix` removes its links.
+Skills other tools install into those folders are left alone.
 
 ## Pi
 Pi's global configuration is tracked in `config/pi/`. `PI_CODING_AGENT_DIR` is

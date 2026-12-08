@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "cursor-plugins": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796752847,
+        "narHash": "sha256-hjwTUItG69JU0SgqrxOkN9PQD3BPN9KpCE8CbsqjMSQ=",
+        "ref": "refs/heads/main",
+        "rev": "faa9c56d0f8034ef75948c7f0dc411ff2d950251",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/cursor/plugins"
+      },
+      "original": {
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/cursor/plugins"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -18,6 +35,40 @@
         "owner": "nix-community",
         "repo": "home-manager",
         "type": "github"
+      }
+    },
+    "humanlayer-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793567589,
+        "narHash": "sha256-ZuDObFjOFAahsvrxqDbL9FHrMVWx6Lnh5dttdsW+czo=",
+        "ref": "refs/heads/main",
+        "rev": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/humanlayer/skills"
+      },
+      "original": {
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/humanlayer/skills"
+      }
+    },
+    "mattpocock-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796721584,
+        "narHash": "sha256-s94/7q35fb6EYrElqOZpOhc2SgxzG1WYgCCIiya75yM=",
+        "ref": "refs/heads/main",
+        "rev": "9169c92c5e536f285f006f878095963b4afc675e",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/mattpocock/skills"
+      },
+      "original": {
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/mattpocock/skills"
       }
     },
     "nix-darwin": {
@@ -56,11 +107,32 @@
         "type": "github"
       }
     },
+    "open-agents": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796177941,
+        "narHash": "sha256-ygvuHsrpYJYXNc9bsm4tZCDVjMclMQL0NFmuCqtx8mM=",
+        "ref": "refs/heads/main",
+        "rev": "71cac9f3874b3fcd0082a3f3db7ce63db87feafd",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/vercel-labs/open-agents"
+      },
+      "original": {
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/vercel-labs/open-agents"
+      }
+    },
     "root": {
       "inputs": {
+        "cursor-plugins": "cursor-plugins",
         "home-manager": "home-manager",
+        "humanlayer-skills": "humanlayer-skills",
+        "mattpocock-skills": "mattpocock-skills",
         "nix-darwin": "nix-darwin",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "open-agents": "open-agents"
       }
     }
   },

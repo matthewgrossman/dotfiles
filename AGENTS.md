@@ -5,7 +5,9 @@ After a change, tell the user what (if anything) they need to run:
 | Change | Run |
 |---|---|
 | Edit an existing file under `config/` | Nothing; the files are symlinked |
-| Add, remove or rename a file under `config/` | `git add` it, then `renix` |
+| Add, remove or rename a file under `config/`, or a skill under `skills/` | `git add` it, then `renix` |
+| Edit an existing skill under `skills/` | Nothing; skills are symlinked |
+| Third-party skill (`nix/third-party-skills.nix`, inputs in `flake.nix`) | `renix` |
 | CLI package (`home.packages`), `externalTools`, other Home Manager settings in `nix/` | `renix` |
 | Homebrew cask or brew, macOS defaults, other nix-darwin settings (`nix/darwin.nix` outside the `home-manager` block) | `renix --system` (asks for sudo) |
 

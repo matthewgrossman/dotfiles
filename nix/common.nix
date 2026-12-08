@@ -8,6 +8,7 @@
   imports = [
     ./external-tools.nix
     ./links.nix
+    ./skills.nix
   ];
 
   home.username = lib.mkDefault "mg";
