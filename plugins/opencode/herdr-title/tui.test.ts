@@ -5,14 +5,17 @@ const commands: string[][] = [];
 let linked = false;
 mock.module("node:child_process", () => {
   const execFile = Object.assign(() => {}, {
-    [Symbol.for("nodejs.util.promisify.custom")]: async (_file: string, args: string[]) => {
-      commands.push(args);
-      const result = args[0] === "pane"
-        ? { pane: { workspace_id: "w1", tab_id: "w1:t2" } }
-        : args[0] === "workspace"
-          ? { workspace: { label: "fix-login", worktree: { repo_name: "app", is_linked_worktree: linked } } }
-          : { tab: { label: "review" } };
-      return { stdout: JSON.stringify({ result }), stderr: "" };
+    [Symbol.for("nodejs.util.promisify.custom")]: async (file: string, args: string[]) => {
+      commands.push([file, ...args]);
+      if (file === "git") {
+        const top = linked ? "/wt/app/fix-login" : "/src/app";
+        return { stdout: `${top}\n/src/app/.git\n${linked ? "fix-login" : "main"}\n`, stderr: "" };
+      }
+      const spaces = [
+        { name: "other", tabs: [{ name: "1", terminals: [{ terminal: "t1" }] }] },
+        { name: linked ? "fix-login" : "app", tabs: [{ name: "review", terminals: [{ terminal: "t7" }] }] },
+      ];
+      return { stdout: JSON.stringify({ spaces }), stderr: "" };
     },
   });
   return { execFile };
@@ -37,10 +40,9 @@ beforeEach(() => {
   linked = false;
   update.mockClear();
   toast.mockClear();
-  process.env.HERDR_ENV = "1";
-  process.env.HERDR_PANE_ID = "w1:p1";
+  process.env.HC_TERMINAL_ID = "t7";
   route = { type: "session", sessionID: "ses_new" };
-  session = { time: { created: Date.now() }, title: "AI title" };
+  session = { time: { created: Date.now() }, title: "AI title", location: { directory: "/src/app" } };
   spyOn(globalThis, "setInterval").mockImplementation(((callback: () => void) => { poll = callback; return 123; }) as any);
   spyOn(globalThis, "clearInterval").mockImplementation(() => {});
 });
@@ -52,17 +54,17 @@ afterEach(() => {
 });
 function start() { cleanup = (plugin as any).setup(ctx); }
 
-test("names the current new session using the client's pane", async () => {
+test("names the current new session using the client's terminal", async () => {
   start();
   await flush();
   expect(update).toHaveBeenCalledWith({ sessionID: "ses_new", title: "app:main:review" });
-  expect(commands[0]).toEqual(["pane", "current", "--current"]);
+  expect(commands[0]).toEqual(["herdr-app", "ls"]);
   poll();
   await flush();
   expect(update).toHaveBeenCalledTimes(1);
 });
 
-test("handles /new and linked workspace names", async () => {
+test("handles /new and linked worktree spaces", async () => {
   start();
   await flush();
   linked = true;
@@ -105,7 +107,7 @@ test("ignores other clients' sessions when not on a session route", async () => 
 });
 
 test("does nothing outside Herdr", async () => {
-  delete process.env.HERDR_ENV;
+  delete process.env.HC_TERMINAL_ID;
   start();
   await flush();
   expect(cleanup).toBeUndefined();

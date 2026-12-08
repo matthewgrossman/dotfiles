@@ -1,8 +1,8 @@
 import { Plugin } from "@opencode/plugin/tui";
 import { parseDestination, run, spork } from "./core.ts";
-import { herdrTui } from "./herdr-tui.ts";
+import { herdrApp } from "./herdr-app.ts";
 
-const placement = herdrTui;
+const placement = herdrApp;
 
 export default Plugin.define({
   id: "spork",

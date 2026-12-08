@@ -1,17 +1,36 @@
 import { execFile } from "node:child_process";
+import { basename } from "node:path";
 import { promisify } from "node:util";
 import { Plugin } from "@opencode/plugin/tui";
 
 const exec = promisify(execFile);
-async function herdr(...args: string[]) {
-  const { stdout } = await exec("herdr", args, { timeout: 5_000 });
-  return JSON.parse(stdout).result;
+const run = async (command: string, args: string[]) => (await exec(command, args, { timeout: 5_000 })).stdout.trim();
+
+/** The space and tab that hold this terminal, from the Herdr app's `herdr-app ls`. */
+async function herdrPlace(terminal: string) {
+  const { spaces } = JSON.parse(await run("herdr-app", ["ls"]));
+  for (const space of spaces ?? []) {
+    for (const tab of space.tabs ?? []) {
+      if (tab.terminals?.some((t: { terminal: string }) => t.terminal === terminal)) return { space, tab };
+    }
+  }
+  throw new Error(`terminal ${terminal} is not in the Herdr window`);
+}
+
+/** The repository's name, and the branch when `directory` is a linked worktree. */
+async function gitPlace(directory: string) {
+  const [top, common, branch] = (await run("git", [
+    "-C", directory, "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir", "--abbrev-ref", "HEAD",
+  ])).split("\n");
+  const main = common.endsWith("/.git") ? common.slice(0, -5) : common;
+  return { repo: basename(main), linked: main !== top, branch };
 }
 
 export default Plugin.define({
   id: "herdr-title",
   setup(ctx) {
-    if (process.env.HERDR_ENV !== "1" || !process.env.HERDR_PANE_ID) return;
+    const terminal = process.env.HC_TERMINAL_ID;
+    if (!terminal) return;
     const handled = new Set<string>();
     let disposed = false;
 
@@ -24,14 +43,14 @@ export default Plugin.define({
       if (!session || session.time.created < performance.timeOrigin || session.parentID || session.fork || !session.title) return;
       handled.add(route.sessionID);
       try {
-        const { pane } = await herdr("pane", "current", "--current");
-        const [{ workspace }, { tab }] = await Promise.all([
-          herdr("workspace", "get", pane.workspace_id),
-          herdr("tab", "get", pane.tab_id),
+        const directory = session.location?.directory ?? process.cwd();
+        const [{ space, tab }, git] = await Promise.all([
+          herdrPlace(terminal),
+          gitPlace(directory).catch(() => undefined),
         ]);
-        const project = workspace.worktree?.repo_name ?? workspace.label;
-        const worktree = workspace.worktree?.is_linked_worktree ? workspace.label : "main";
-        const title = [project, worktree, tab.label].map((part: string) => part.trim().replace(/[\r\n\t]/g, " ")).join(":");
+        const project = git?.repo ?? space.name ?? basename(directory);
+        const worktree = git?.linked ? space.name || git.branch : "main";
+        const title = [project, worktree, tab.name].map((part: string) => String(part).trim().replace(/[\r\n\t]/g, " ")).join(":");
         if (!disposed) await ctx.client.session.update({ sessionID: route.sessionID, title });
       } catch (error) {
         if (!disposed) ctx.ui.toast.show({ message: `Herdr session naming failed: ${error}`, variant: "error" });
