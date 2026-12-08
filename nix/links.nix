@@ -57,5 +57,11 @@ in
   # zsh doesn't follow XDG standards
   home.file.".zshenv".source = mkLink "zsh/.zshenv";
 
-  xdg.configFile = dirLinks // topLevelFileLinks // perFileLinks;
+  # One set of global agent instructions for every agent.
+  home.file.".claude/CLAUDE.md".source = mkLink "opencode/AGENTS.md";
+  home.file.".codex/AGENTS.md".source = mkLink "opencode/AGENTS.md";
+
+  xdg.configFile = dirLinks // topLevelFileLinks // perFileLinks // {
+    "pi/AGENTS.md".source = mkLink "opencode/AGENTS.md";
+  };
 }
