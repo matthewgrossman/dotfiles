@@ -330,11 +330,17 @@ renix() {
         return 1
     fi
     flake=$(<"$file")
-    if (( ! pinned )) && [[ -d "$HOME/dotfiles" ]] &&
+    local note=""
+    if [[ -d "$HOME/dotfiles" ]] &&
         grep -Eq 'dotfiles(\.url|[[:space:]]*=)' "${flake%%#*}/flake.nix" 2>/dev/null; then
-        echo "renix: using local ~/dotfiles (--pinned for the locked commit)" >&2
-        set -- --override-input dotfiles "git+file://$HOME/dotfiles" --no-write-lock-file "$@"
+        if (( pinned )); then
+            note=" with the locked dotfiles commit"
+        else
+            note=" with local ~/dotfiles (--pinned for the locked commit)"
+            set -- --override-input dotfiles "git+file://$HOME/dotfiles" --no-write-lock-file "$@"
+        fi
     fi
+    echo "renix: building ${flake/#$HOME/~}$note" >&2
     if ! command -v darwin-rebuild >/dev/null 2>&1; then
         home-manager switch --flake "$flake" "$@"
     elif (( system )); then
