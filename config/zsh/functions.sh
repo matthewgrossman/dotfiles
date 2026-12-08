@@ -313,26 +313,6 @@ wt-prune() {
     wt remove "${(@f)selected}"
 }
 
-# list agent skills: name, where it comes from, and which folders have it
-# (agents: ~/.agents/skills for OpenCode, Codex, Pi; claude: ~/.claude/skills)
-skills() {
-    local name dir src where
-    for name in ${(ou)$(print -l ~/.agents/skills/*/SKILL.md(N:h:t) ~/.claude/skills/*/SKILL.md(N:h:t))}; do
-        where=""
-        for dir in ~/.agents/skills ~/.claude/skills; do
-            [[ -e "$dir/$name/SKILL.md" ]] && where+=" ${${dir:h:t}#.}"
-        done
-        dir=~/.agents/skills
-        [[ -e $dir/$name ]] || dir=~/.claude/skills
-        src=$(readlink -f $dir/$name)
-        case $src in
-            /nix/store/*) src="flake input ${src#/nix/store/*-}" ;;
-            *) src=${src/#$HOME/\~} ;;
-        esac
-        printf '%-36s %-14s %s\n' "$name" "${where# }" "$src"
-    done
-}
-
 # print a command to stderr, then run it
 _renix_run() {
     print -ru2 -- "+ ${(j: :)${(q-)@}}"
