@@ -4,7 +4,7 @@
 1. Clone this repo (`git` prompts to install the Command Line Tools) and run
    the setup script. It installs Homebrew and Determinate Nix if missing, then
    activates nix-darwin. The personal Mac is the default; another Mac passes
-   its own flake, e.g. the work Mac's `~/dev/workfiles/nix#darwin`:
+   its own flake, e.g. the work Mac's `~/dev/workfiles#darwin`:
    ```sh
    git clone https://github.com/matthewgrossman/dotfiles.git ~/dotfiles
    ~/dotfiles/setup.sh
@@ -360,7 +360,7 @@ Another Linux profile imports `homeManagerModules.linux` from a separate flake
 and sets `home.username` and its own flake in
 `xdg.configFile."dotfiles/flake".text`, then runs
 `~/dotfiles/setup.sh <flake>#<name>`, e.g. the work hosts'
-`~/dev/workfiles/nix#linux`.
+`~/dev/workfiles#linux`.
 
 ## wsl2 / ubuntu (older apt-based setup)
 1. Ensure you have github-allowlisted ssh keys

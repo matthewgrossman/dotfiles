@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Set up this machine with its OS's script; arguments pass through.
 #   ~/dotfiles/setup.sh                              # personal Mac or Linux
-#   ~/dotfiles/setup.sh ~/dev/workfiles/nix#darwin   # work Mac
-#   ~/dotfiles/setup.sh ~/dev/workfiles/nix#linux    # work Linux
+#   ~/dotfiles/setup.sh ~/dev/workfiles#darwin   # work Mac
+#   ~/dotfiles/setup.sh ~/dev/workfiles#linux    # work Linux
 set -euo pipefail
 
 dir=$(cd "$(dirname "$0")" && pwd)

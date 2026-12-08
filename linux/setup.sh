@@ -4,7 +4,7 @@
 # activate; defaults to this repo's personal Linux machine. Safe to re-run.
 # Afterwards, rebuild with `renix`.
 #   ~/dotfiles/linux/setup.sh
-#   ~/dotfiles/linux/setup.sh ~/dev/workfiles/nix#linux
+#   ~/dotfiles/linux/setup.sh ~/dev/workfiles#linux
 set -euo pipefail
 
 flake="${1:-$HOME/dotfiles#linux}"
