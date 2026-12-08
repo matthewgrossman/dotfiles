@@ -124,23 +124,6 @@
         "url": "https://github.com/vercel-labs/open-agents"
       }
     },
-    "open-code-review": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796732805,
-        "narHash": "sha256-NycWL7NcDAnR0d10bLHzex3nJCNLEgeMafoL8GkNHYA=",
-        "ref": "refs/heads/main",
-        "rev": "c135e05f5658e5e2c4366d3ff18c10a0fe9399fe",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/alibaba/open-code-review"
-      },
-      "original": {
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/alibaba/open-code-review"
-      }
-    },
     "root": {
       "inputs": {
         "cursor-plugins": "cursor-plugins",
@@ -149,8 +132,7 @@
         "mattpocock-skills": "mattpocock-skills",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs",
-        "open-agents": "open-agents",
-        "open-code-review": "open-code-review"
+        "open-agents": "open-agents"
       }
     }
   },

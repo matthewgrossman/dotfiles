@@ -309,7 +309,8 @@ Home Manager (`nix/skills.nix`) links each skill into `~/.agents/skills`
   `nix flake update <input>`, then `renix`.
 
 Removing a skill from either place and running `renix` removes its links.
-Skills other tools install into those folders are left alone.
+Skills other tools install into those folders are left alone. `skills` lists
+everything installed, with where each skill comes from.
 
 ## Pi
 Pi's global configuration is tracked in `config/pi/`. `PI_CODING_AGENT_DIR` is
