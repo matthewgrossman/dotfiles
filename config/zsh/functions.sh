@@ -313,6 +313,12 @@ wt-prune() {
     wt remove "${(@f)selected}"
 }
 
+# print a command to stderr, then run it
+_renix_run() {
+    print -ru2 -- "+ ${(j: :)${(q-)@}}"
+    "$@"
+}
+
 # rebuild this host from the flake its Home Manager config recorded in
 # ~/.config/dotfiles/flake: nix-darwin on Macs, standalone Home Manager elsewhere.
 # Flakes with a `dotfiles` input (workfiles) build against the ~/dotfiles
@@ -342,17 +348,17 @@ renix() {
     fi
     echo "renix: building ${flake/#$HOME/~}$note" >&2
     if ! command -v darwin-rebuild >/dev/null 2>&1; then
-        home-manager switch --flake "$flake" "$@"
+        _renix_run home-manager switch --flake "$flake" "$@"
     elif (( system )); then
-        sudo -H darwin-rebuild switch --flake "$flake" "$@"
+        _renix_run sudo -H darwin-rebuild switch --flake "$flake" "$@"
     else
         # Run only the Home Manager part of the nix-darwin config, as
         # darwin-rebuild would: config files and packages, without sudo or
         # the system steps (Homebrew, macOS defaults).
         local gen
-        gen=$(nix build --no-link --print-out-paths "$@" \
+        gen=$(_renix_run nix build --no-link --print-out-paths "$@" \
             "${flake%%#*}#darwinConfigurations.\"${flake#*#}\".config.home-manager.users.\"$USER\".home.activationPackage") &&
-            HOME_MANAGER_BACKUP_EXT=hm-bak "$gen/activate" --driver-version 1
+            _renix_run env HOME_MANAGER_BACKUP_EXT=hm-bak "$gen/activate" --driver-version 1
     fi
 }
 
