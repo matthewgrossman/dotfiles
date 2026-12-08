@@ -25,6 +25,10 @@
       url = "git+https://github.com/vercel-labs/open-agents?shallow=1";
       flake = false;
     };
+    open-code-review = {
+      url = "git+https://github.com/alibaba/open-code-review?shallow=1";
+      flake = false;
+    };
     cursor-plugins = {
       url = "git+https://github.com/cursor/plugins?shallow=1";
       flake = false;

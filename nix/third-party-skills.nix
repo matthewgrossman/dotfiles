@@ -8,6 +8,8 @@ inputs: {
     codebase-design = "${inputs.mattpocock-skills}/skills/engineering/codebase-design";
     show-me = "${inputs.humanlayer-skills}/plugins/show-me/skills/show-me";
     code-review = "${inputs.open-agents}/.agents/skills/code-review";
+    open-code-review = "${inputs.open-code-review}/skills/open-code-review";
+    open-code-review-delegate = "${inputs.open-code-review}/skills/open-code-review-delegate";
     thermo-nuclear-code-quality-review = "${inputs.cursor-plugins}/cursor-team-kit/skills/thermo-nuclear-code-quality-review";
   };
 }
