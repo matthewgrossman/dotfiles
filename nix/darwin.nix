@@ -50,9 +50,6 @@ in
   # GUI apps and Mac App Store apps
   homebrew = {
     enable = true;
-    taps = [
-      "penso/tap"
-    ];
     brews = [
       "mas"
     ];

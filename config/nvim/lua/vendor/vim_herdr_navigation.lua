@@ -12,16 +12,9 @@ local function nav(wincmd, dir)
     return
   end
 
-  -- herdr-app terminals can inherit a stale HERDR_PANE_ID, so check for it first.
-  -- Its ctrl-h/j/k/l are handled by the `vimnav` mod in ~/.config/herdr-app.
+  -- The Herdr app's ctrl-h/j/k/l are handled by the `vimnav` mods in ~/.config/herdr-app.
   if vim.env.HC_TERMINAL_ID and vim.env.HC_TERMINAL_ID ~= '' then
     vim.system({ 'herdr-app', 'do', 'pane.go', '--direction', dir })
-  elseif vim.env.HERDR_PANE_ID and vim.env.HERDR_PANE_ID ~= '' then
-    local herdr = vim.env.HERDR_BIN_PATH
-    if herdr == nil or herdr == '' then
-      herdr = 'herdr'
-    end
-    vim.fn.system({ herdr, 'pane', 'focus', '--direction', dir, '--pane', vim.env.HERDR_PANE_ID })
   elseif vim.env.TMUX and vim.env.TMUX ~= '' then
     local tmux = { left = 'Left', down = 'Down', up = 'Up', right = 'Right' }
     pcall(vim.cmd, 'TmuxNavigate' .. tmux[dir])

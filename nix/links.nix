@@ -12,7 +12,6 @@ let
   # keep their destination directories real and link only tracked files.
   fileLinkDirs = [
     "git"
-    "herdr"
     "herdr-app"
     "opencode"
     "pi"

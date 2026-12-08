@@ -10,7 +10,6 @@
   },
   "animations": true,
   "plugins": [
-    "./herdr-opencode",
     "../../dotfiles/plugins/opencode/spork",
     "../../dotfiles/plugins/opencode/herdr-title"
   ]

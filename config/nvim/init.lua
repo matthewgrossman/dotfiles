@@ -432,7 +432,7 @@ for _, config in ipairs(_pack_configs) do
   config()
 end
 
-if (vim.env.HC_TERMINAL_ID or '') ~= '' or (vim.env.HERDR_ENV == '1' and (vim.env.HERDR_PANE_ID or '') ~= '') then
+if (vim.env.HC_TERMINAL_ID or '') ~= '' then
   require('vendor.vim_herdr_navigation')
 elseif (vim.env.REX_SESSION or '') ~= '' then
   require('vim_rex_navigation')
