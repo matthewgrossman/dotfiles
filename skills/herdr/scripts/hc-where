@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Find a Herdr terminal's hc address from its space and tab (its `where` label).
+
+Usage: hc-where [--all] <query>
+
+The query is "space / tab", or words from either. Each "/"-separated part must
+appear (case-insensitive) in the matching part of the `where` label, so
+"dotfiles / migrate" finds "dotfiles / migrate-to-hc" and "migrate" finds any
+tab or space containing it. An exact match beats partial ones, and agents beat
+plain shells in the same tab.
+
+Prints the one address (t100, or mg-sandbox/t1 on another machine). With
+several equally good matches it lists them on stderr and exits 2; with none,
+exits 1. --all lists every match as "address<TAB>where<TAB>program".
+"""
+import json
+import subprocess
+import sys
+
+
+def main(argv):
+    show_all = "--all" in argv
+    args = [a for a in argv if a != "--all"]
+    if len(args) != 1 or args[0] in ("-h", "--help"):
+        print(__doc__.strip(), file=sys.stderr)
+        return 64
+    query = args[0].strip()
+    parts = [p.strip().lower() for p in query.split("/")]
+
+    out = subprocess.run(["hc", "ls", "--json"], capture_output=True, text=True)
+    if out.returncode != 0:
+        print(out.stderr.strip(), file=sys.stderr)
+        return out.returncode
+    terminals = [t for t in json.loads(out.stdout)["terminals"] if t.get("where")]
+
+    def score(t):
+        where = t["where"].lower()
+        if where == query.lower():
+            return 2
+        have = [w.strip() for w in where.split(" / ")]
+        if len(parts) == 1:
+            return 1 if parts[0] in where else 0
+        if len(parts) == len(have) and all(p in h for p, h in zip(parts, have)):
+            return 1
+        return 0
+
+    found = sorted(
+        ((score(t), "status" in t, t) for t in terminals if score(t)),
+        key=lambda x: (-x[0], not x[1]),
+    )
+    if not found:
+        print(f"no terminal's where label matches {query!r}; see `hc ls`", file=sys.stderr)
+        return 1
+    line = lambda t: f"{t['address']}\t{t['where']}\t{t.get('agent') or ''}"
+    if show_all:
+        print("\n".join(line(t) for _, _, t in found))
+        return 0
+    best = [f for f in found if f[:2] == found[0][:2]]
+    if len(best) > 1:
+        print(f"{len(best)} terminals match {query!r}; be more specific:", file=sys.stderr)
+        print("\n".join(line(t) for _, _, t in best), file=sys.stderr)
+        return 2
+    print(best[0][2]["address"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
