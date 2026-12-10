@@ -3,16 +3,16 @@
 // tab, title, folder, program or address), ↑/↓ to move, Enter types `hc <address>`
 // into the terminal that opened the picker without submitting it, ctrl+y copies
 // it instead, ctrl+t switches between agents and every terminal, Esc closes.
-// Rows start with the agents near the one that opened it: its parent and helpers,
-// then the current tab, the current space and the same git repo (worktrees
-// included), each tagged with why; then the rest.
+// Rows start with the agents near the terminal that opened it: its tab, then its
+// space's other tabs, then the same git repo (other worktrees included), each
+// tagged with why; then the rest. The opening terminal itself isn't listed.
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { closeOverlay, exec, focused, notify, panes, props, run, spaces, terminals, theme } from "herdr";
+import { closeOverlay, exec, focused, notify, panes, props, run, spaces, theme } from "herdr";
 
 const ROW = 32;
 const MAX_ROWS = 14;
-const NEAR = ["parent", "helper", "this tab", "this space", "same repo"];
+const NEAR = ["this tab", "this space", "same repo"];
 
 // A folder's repo (its shared .git, so worktrees match), or null. Mods get a minimal PATH.
 const repos = new Map();
@@ -25,7 +25,9 @@ function repoOf(cwd) {
 
 export default class PanePicker extends View {
   init(_props, cx) {
-    this.source = focused()?.terminal ?? null;
+    // Where it was opened from, fixed now: focus can move once the popup is up.
+    this.here = focused();
+    this.source = this.here?.terminal ?? null;
     this.all = false;
     this.filter = "";
     this.at = 0;
@@ -54,23 +56,20 @@ export default class PanePicker extends View {
   }
 
   rows() {
-    const here = focused();
+    const here = this.here;
     const where = new Map();
     for (const space of spaces()) for (const tab of space.tabs) where.set(tab.id, { space, tab });
     const terms = this.filter.toLowerCase().split(/\s+/).filter(Boolean);
-    const parent = new Map(terminals().map((t) => [t.address, t.parent ?? null]));
     const mine = panes().find((p) => p.terminal === this.source);
     const myRepo = mine?.cwd ? this.repo[mine.cwd] : null;
-    const near = (r) => r.terminal === parent.get(this.source) ? "parent"
-      : parent.get(r.terminal) === this.source ? "helper"
-      : r.tab.id === here?.tab ? "this tab"
+    const near = (r) => r.tab.id === here?.tab ? "this tab"
       : r.space.id === here?.space ? "this space"
       : myRepo && r.cwd && this.repo[r.cwd] === myRepo ? "same repo" : null;
     const rank = (r) => (r.near ? NEAR.indexOf(r.near) : NEAR.length);
     return panes()
-      .filter((p) => p.terminal && where.has(p.tab) && (this.all || p.status))
+      .filter((p) => p.terminal && p.terminal !== this.source && where.has(p.tab) && (this.all || p.status))
       .map((p) => ({ ...p, ...where.get(p.tab) }))
-      .map((r) => ({ ...r, near: r.terminal === this.source ? null : near(r) }))
+      .map((r) => ({ ...r, near: near(r) }))
       .map((r) => ({ ...r, text: [r.space.name, r.tab.name, r.name, r.title, r.cwd, r.program?.name, r.app, r.terminal].filter(Boolean).join(" · ") }))
       .filter((r) => terms.every((term) => r.text.toLowerCase().includes(term)))
       .map((r, i) => ({ r, i }))

@@ -340,15 +340,15 @@ class SpaceList {
     });
   }
 
-  // A space is renamed after its PR once, when the PR first shows up; never again.
+  // A space is renamed after its PR once, when the PR first shows up, and again only
+  // when its worktree moves to a branch with a different PR.
   prRename(sp) {
     if (!this.persist) return;
     this.prRenamed = this.load("prs.renamed", this.prRenamed);
     let changed = false;
     for (const s of sp) {
-      if (s.id in this.prRenamed) continue;
       const pr = this.prOf(this.git[this.at[s.id]]);
-      if (!pr) continue;
+      if (!pr || this.prRenamed[s.id] === pr.number) continue;
       this.prRenamed[s.id] = pr.number;
       changed = true;
       const emoji = EMOJI.exec(s.name)?.[0];
