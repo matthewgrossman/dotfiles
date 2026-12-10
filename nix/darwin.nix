@@ -75,6 +75,7 @@ in
       "todoist-app"
       "uhk-agent"
       "herdr-app"
+      "rex-app"
 
       # Other apps
       "chromedriver"

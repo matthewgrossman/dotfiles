@@ -14,6 +14,16 @@
     codex.enable = true;
   };
 
+  # Rex: the CLI, its terminfo entry, and a personal server as the systemd user
+  # service `rex`. It stops at logout unless `loginctl enable-linger` was run.
+  # init.lua stays ours (config/rex, linked in links.nix). No ssh guard: it needs
+  # home-manager to own ~/.ssh/config; run `rex terminfo setup` instead if wanted.
+  programs.rex = {
+    enable = true;
+    sshGuard = false;
+  };
+  services.rex.enable = true;
+
   # Distributions don't always ship zsh; linux/setup.sh makes this the login shell.
   home.packages = [ pkgs.zsh ];
 }

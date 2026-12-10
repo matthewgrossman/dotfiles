@@ -12,6 +12,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Rex (terminal multiplexer): prebuilt CLI and server, with a home-manager
+    # module. Used on Linux; on macOS the rex-app cask brings both.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Third-party agent skills (nix/third-party-skills.nix).
     mattpocock-skills = {
       url = "git+https://github.com/mattpocock/skills?shallow=1";
@@ -52,6 +59,7 @@
           imports = [
             ./nix/linux.nix
             thirdPartySkills
+            inputs.rex.homeManagerModules.default
           ];
         };
       };
