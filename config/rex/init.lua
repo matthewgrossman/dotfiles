@@ -1,10 +1,13 @@
 -- Rex configuration, migrated from config/herdr/ and config/herdr-app/keys.json.
 -- Apply changes with `rex config reload`; check them with `rex config check`.
 --
+-- Written for Rex 1.0 (server 1.0.1, API 31); see `rex keymap` for the result.
 -- Only keys that differ from Rex's defaults are bound here. Already default:
--- cmd+t, ctrl+tab, shift+cmd+[ ], cmd+1..9, cmd+p, shift+cmd+p, cmd+d,
+-- cmd+t, ctrl+tab, cmd+1..9, cmd+p (Go to Anything), shift+cmd+p, cmd+d,
 -- shift+cmd+d, shift+cmd+enter, alt+cmd+arrows, alt+shift+cmd+arrows,
--- cmd+= / cmd+- / cmd+0, and alt/cmd+left/right/backspace line editing.
+-- cmd+[ ] (previous/next pane), alt+cmd+[ ] (navigate back/forward through
+-- where you've been), cmd+= / cmd+- / cmd+0, and alt/cmd+left/right/backspace
+-- line editing. Herdr's cmd+[ ] went to the next agent; Rex has no such action.
 
 local terminal = "com.superlogical.terminal"
 local prefix = "ctrl+/"
@@ -16,8 +19,6 @@ end
 -- Sessions (Herdr spaces)
 rex.bind("cmd+j", "session.next")
 rex.bind("cmd+k", "session.previous")
-rex.bind("alt+cmd+]", "session.next")
-rex.bind("alt+cmd+[", "session.previous")
 rex.bind("cmd+n", "session.new")
 rex.bind("shift+cmd+n", "client.window.new")
 rex.bind("shift+f2", "session.rename")
@@ -169,7 +170,7 @@ for key, direction in pairs(nav_keys) do
     if proc and proc.foreground and is_vim(proc.foreground.name) then
       return false
     end
-    rex.session.focus_direction{ direction = direction }
+    rex.session.focus_direction{ direction = direction, wrap = false }
     return true
   end)
 end

@@ -9,7 +9,10 @@ local function nav(wincmd, dir)
   if vim.api.nvim_get_current_win() ~= prev then
     return
   end
-  vim.system({ 'rex', 'focus', dir, '-s', vim.env.REX_SESSION })
+  -- rex acts on the session holding $REX_BLOCK, which Rex sets in each terminal.
+  if vim.env.REX_BLOCK then
+    vim.system({ 'rex', 'focus', dir })
+  end
 end
 
 local function map(lhs, wincmd, dir, desc)

@@ -19,5 +19,6 @@ terminals or agents, and use only that one's CLI:
   included). For work on another branch, open a new space in its worktree
   (`herdr-app do space.new` with `folder`, `argv` and `"focus": false`) or ask
   the user.
-- `$REX_SESSION` set: Rex. Load the `rex` skill before using `rex`.
+- `$REX_BLOCK` set: Rex. Load the `rex` skill before using `rex`; your pane is
+  `$REX_BLOCK`.
 - Neither: no multiplexer. Run helpers as plain background processes.

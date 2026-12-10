@@ -186,3 +186,9 @@ if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)
 
 # bun global installs
 export PATH="$HOME/.bun/bin:$PATH"
+
+# Rex puts its own bin first in each terminal it opens, but nix-darwin and the
+# lines above reorder PATH; keep the rex that matches the server first. Last on purpose.
+if [ -n "$REX_BIN_DIR" ]; then
+    export PATH="$REX_BIN_DIR:$PATH"
+fi
