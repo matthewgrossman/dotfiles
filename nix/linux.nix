@@ -24,6 +24,10 @@
   };
   services.rex.enable = true;
 
-  # Distributions don't always ship zsh; linux/setup.sh makes this the login shell.
-  home.packages = [ pkgs.zsh ];
+  home.packages = with pkgs; [
+    # On macOS, Herdr.app manages its own auto-updating ~/.local/bin/hc.
+    herdr-core
+    # Distributions don't always ship zsh; linux/setup.sh makes this the login shell.
+    zsh
+  ];
 }

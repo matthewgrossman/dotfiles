@@ -46,7 +46,10 @@ in
       home.activation.installPi = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         if [ ! -x "$HOME/.pi/agent/bin/pi" ] && [ ! -x "$HOME/bin/pi" ]; then
           # The installer needs Node.js and npm, which may not be on PATH yet.
-          run env PATH="${installerPath}:${lib.makeBinPath [ pkgs.nodejs ]}:$PATH" \
+          # Run detached from /dev/tty with TERM=dumb so pi's installer skips
+          # interactive prompts and animations on both macOS and Linux.
+          run env TERM=dumb PATH="${installerPath}:${lib.makeBinPath [ pkgs.nodejs ]}:$PATH" \
+            ${lib.getExe pkgs.python3} -c 'import subprocess, sys; sys.exit(subprocess.run(sys.argv[1:], stdin=subprocess.DEVNULL, start_new_session=True).returncode)' \
             ${lib.getExe pkgs.bash} -c '${lib.getExe pkgs.curl} -fsSL https://pi.dev/install.sh | ${lib.getExe pkgs.bash}'
         fi
       '';
