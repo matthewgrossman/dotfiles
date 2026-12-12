@@ -76,11 +76,11 @@ in
       "uhk-agent"
       "herdr-app"
       "rex-app"
+      "ghostty"
 
       # Other apps
       "chromedriver"
       "gcloud-cli"
-      "visual-studio-code"
       "vlc"
     ];
     masApps = {
