@@ -2,7 +2,7 @@
 # ~/.claude/skills (Claude Code). Skills in a checkout's skills/ folder link to
 # the checkout, so edits apply without `renix`; adding or removing one needs
 # `git add` and `renix`. Third-party skills come from flake inputs
-# (nix/modules/third-party-skills.nix). Skills other tools install there are left alone.
+# (nix/modules/agents/third-party-skills.nix). Skills other tools install there are left alone.
 {
   config,
   lib,
@@ -49,7 +49,7 @@ in
   config = {
     agentSkills.localDirs = [
       {
-        source = ../../skills;
+        source = ../../../skills;
         checkout = "${home}/dotfiles/skills";
       }
     ];

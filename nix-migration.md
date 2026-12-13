@@ -3,12 +3,14 @@
 Read [nix.md](nix.md) for the lasting design. This guide is for agents on
 machines configured **before** the change. For a new machine use the README.
 
-**Already migrated to a named host?** There were two changes: named targets,
-then explicit host imports. The target names did not change a second time.
+**Already migrated to a named host?** Named targets now select individual
+features. The names haven't changed, but importing just `common` and a
+platform no longer provides your shell config, development tools or agents.
 Personal hosts already have the new imports in dotfiles: pull, check the
 recorded target and use `renix` (`renix --system` for a full Mac rebuild).
-For workfiles, check step 2 even if the recorded name is correct. A checkout
-using the first builders needs a code change before using new local dotfiles.
+For workfiles, check step 2 **before running ordinary `renix`**, even if the
+recorded name is correct. An older host can evaluate successfully while
+dropping its `renix` shell function, skills or services.
 Until then, `renix --pinned` can use the previous compatible lock **with the
 previous owning flake**. Don't mix revisions halfway through a port.
 
@@ -61,12 +63,18 @@ existing profiles usable until their replacements are ready.
    gone. Register `hosts.<machine>` with `system` and `module`. Each host is
    a `{ dotfiles, inputs, ... }:` module in `nix/hosts/`. Move shared work
    additions to `nix/modules/` and import them from the relevant hosts.
-   - Linux: import `dotfiles.homeManagerModules.linux` and
-     `dotfiles.homeManagerModules.common` explicitly, like [desktop](nix/hosts/desktop.nix).
-   - Mac: import `dotfiles.darwinModules.default` at system level and
-     `dotfiles.homeManagerModules.common` under `home-manager.users.<user>.imports`,
-     like [macbook](nix/hosts/macbook.nix). Provide `inputs.nix-darwin`.
-     The builder already integrates Home Manager.
+   - Both platforms: keep `common`, `shell`, `development`, `operations` and
+     `agents` from `dotfiles.homeManagerModules` to match the previous full
+     environment. `shell` provides `renix`; `agents` provides `agentSkills` and
+     the `externalTools` options. Preserve work-specific overrides and links.
+   - Linux: also import `linux` and `linuxTerminals`, as in
+     [desktop](nix/hosts/desktop.nix).
+   - Mac: put the user modules under `home-manager.users.<user>.imports`.
+     Import `default`, `preferences`, `terminals` and `apps` from
+     `dotfiles.darwinModules` at system level, as in [macbook](nix/hosts/macbook.nix).
+     Provide `inputs.nix-darwin`. The builder integrates Home Manager.
+   - For work-only functionality use ordinary imports from `../modules/`.
+     Keep each feature's installs, links and platform variants together.
    - Remove manual `dotfiles/flake` settings for converted hosts. Update any
      direct references to moved module files. Track new files with `git add`.
 3. Once the builders are published in dotfiles, run `nix flake update dotfiles`
@@ -74,7 +82,11 @@ existing profiles usable until their replacements are ready.
    locked input. For local evaluation before publication, pass
    `--override-input dotfiles "git+file://$HOME/dotfiles" --no-write-lock-file`
    to `nix eval`. A local override alone won't make pinned bootstrap work.
-4. Document the real names and setup commands in workfiles. Report any
+4. Run both [lightweight checks](nix.md#lightweight-check) in workfiles.
+   Compare the selected packages, links and services with the old profile.
+   If the recorded target already matches, use `renix` (Mac: `renix --system`)
+   and skip the one-time target change below.
+5. Document the real names and setup commands in workfiles. Report any
    remaining hosts or builder incompatibilities rather than dropping settings.
 
 ## 3. Switch this machine once

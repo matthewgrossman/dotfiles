@@ -33,7 +33,8 @@ seconds, without sudo. On a Mac, `renix --system` runs the full
 `darwin-rebuild`, which is needed for casks, macOS defaults and other system
 settings.
 
-Edits to existing files under `config/` apply immediately, since Home Manager
+Each feature selects its own config directories (see [nix.md](nix.md)).
+Edits to existing linked files under `config/` apply immediately, since Home Manager
 links those files straight to this checkout. Adding or removing files there,
 and changes under `nix/` or to `flake.nix`, apply on the next `renix` (other
 machines `git pull` first). Homelab and workfiles pin dotfiles in their own lock
@@ -180,7 +181,7 @@ then back up and update every server, as when adding one. Caddy refuses to
 start with an empty `clients.pem`, so to revoke the last device, stop the
 servers instead.
 
-`nix/modules/darwin.nix` handles most macOS defaults, but AFAIK these still require manual clicking:
+`nix/modules/darwin/preferences.nix` handles most macOS defaults, but AFAIK these still require manual clicking:
 1. Disable cmd-space for spotlight in keyboard settings (and modify alfred to use this instead)
 1. Map Caps Lock to Control in System Settings > Keyboard > Keyboard Shortcuts > Modifier Keys
 1. Select the denser scaled resolution in System Settings > Displays
@@ -208,9 +209,9 @@ and `pane-picker` (ctrl-/ f: pick a terminal and type `hc <address>`, or ctrl+y
 to copy it). We use `my-main`, a copy of the shipped `main` layout whose
 sidebar is our copy of `sheet-side` (`mods/my-sheet-side`), for an attention
 dot on each space; see `herdr_todo.md`. Home Manager
-(`nix/modules/links.nix`) links these files individually, because the app writes
+(`nix/modules/terminals/common.nix`) links these files individually, because the app writes
 generated files next to them. The app is the `herdr-app` Homebrew cask
-(`nix/modules/darwin.nix`); it updates itself, and `hc` along with it.
+(`nix/modules/terminals/darwin.nix`); it updates itself, and `hc` along with it.
 
 OpenCode plugins for it live in `plugins/opencode/`: `herdr-title` names
 sessions `project:worktree:tab`, and `spork` forks a conversation into a new
@@ -243,12 +244,12 @@ The theme, font size, appearance, and sounds are Rex app settings, not config.
 Set them in Rex's Settings window.
 
 ## Agent skills
-Home Manager (`nix/modules/skills.nix`) links each skill into `~/.agents/skills`
+Home Manager (`nix/modules/agents/skills.nix`) links each skill into `~/.agents/skills`
 (OpenCode, Codex, Pi) and `~/.claude/skills` (Claude Code):
 
 - Local skills live in `skills/<name>/SKILL.md` and link to this checkout, so
   edits apply immediately. A new skill needs `git add`, then `renix`.
-- Third-party skills are listed in `nix/modules/third-party-skills.nix`, from repos
+- Third-party skills are listed in `nix/modules/agents/third-party-skills.nix`, from repos
   added as flake inputs in `flake.nix`. Update them with
   `nix flake update <input>`, then `renix`.
 
@@ -258,7 +259,7 @@ either folder shows everything installed.
 
 ## Pi
 Pi's global configuration is tracked in `config/pi/`. `PI_CODING_AGENT_DIR` is
-set to `$XDG_CONFIG_HOME/pi`, so Home Manager (`nix/modules/links.nix`)
+set to `$XDG_CONFIG_HOME/pi`, so Home Manager (`nix/modules/agents/default.nix`)
 symlinks tracked Pi files into `~/.config/pi/`. That destination remains a real
 directory because Pi also stores credentials, sessions, trust decisions,
 downloaded model metadata, and installed package data alongside its config.

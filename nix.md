@@ -30,11 +30,40 @@ Follow an import to find out how that choice works.
 | `nix/modules/` | Implement each choice. Keep supporting details together, e.g. the Drive mount with KeePass backup. |
 
 Use ordinary Nix `imports` for independent choices. A module may import its
-implementation details (common includes links and skills), but a platform
+implementation details (agents includes installers and skills), but a platform
 must not silently select common, and a builder must not select workloads.
 Introduce options when callers need different settings, not just to switch
 an imported module on. Keep `inputs` (the owner's flake inputs) distinct from
 `dotfiles` (the shared flake). Builders supply both to host modules.
+
+## Composing features
+
+The same layout works in all three repositories. Keep the files for a feature
+together, including its packages, config links, services and any platform-specific
+implementations. A single file is enough until it needs a directory. For example,
+`terminals/` shares config between a Linux user module and a Darwin system module.
+Hosts select features; there is no automatic discovery or host registry elsewhere.
+
+| Import from `dotfiles.homeManagerModules` | Provides |
+|---|---|
+| `common` | Home Manager defaults and user service restart policy |
+| `linux` | Standalone Linux integration and login Zsh |
+| `shell` | Zsh config including `renix`, navigation, Git and Neovim |
+| `development` | Toolchains and developer tools, Zed and worktrunk config |
+| `operations` | System, network and data tools, SOPS, Ansible and rclone |
+| `agents` | OpenCode, Codex, Pi, instructions and skills |
+| `linuxTerminals` | Terminal configs, Herdr CLI and Rex user service |
+
+Start a small standalone Linux node with `common`, `linux` and `shell`.
+On macOS use `dotfiles.darwinModules.default` for the system and `common`
+and `shell` for the user. Select `darwinModules.apps`, `preferences` and
+`terminals` independently. See the [desktop](nix/hosts/desktop.nix) and
+[MacBook](nix/hosts/macbook.nix) for fully equipped examples.
+
+For a new top-level `config/` directory, declare its owner. Use `nix/lib/links.nix`
+like [shell.nix](nix/modules/shell.nix): `directories` links whole directories;
+`files` links tracked files individually where applications write state. A feature
+that isn't imported shouldn't install its tools or link its files.
 
 ## Adding a host
 
@@ -60,6 +89,8 @@ For workfiles use `repo = "dev/workfiles"`. In the Linux host file:
   imports = [
     dotfiles.homeManagerModules.linux
     dotfiles.homeManagerModules.common
+    dotfiles.homeManagerModules.shell
+    dotfiles.homeManagerModules.operations
     inputs.sops-nix.homeManagerModules.sops
     ../modules/secrets.nix
     # ...other workloads selected by this host
@@ -71,7 +102,7 @@ For workfiles use `repo = "dev/workfiles"`. In the Linux host file:
 For Macs use `darwinConfigurations` and `mkDarwinHosts` with the same
 arguments. See [macbook.nix](nix/hosts/macbook.nix): import
 `dotfiles.darwinModules.default` at the system level and put
-`dotfiles.homeManagerModules.common` in `home-manager.users.<user>.imports`.
+the shared user modules in `home-manager.users.<user>.imports`.
 Set `system.primaryUser`, that user's home and `system.stateVersion`.
 The builders derive `~/.config/dotfiles/flake`
 from the managed home, checkout and host key. Never hand-edit this file.
@@ -84,6 +115,23 @@ check the generated target before activating. For example:
 
 ```sh
 nix eval --raw ~/homelab#'homeConfigurations.eq14.config.xdg.configFile."dotfiles/flake".text'
+```
+
+## Lightweight check
+
+After Nix edits, run this from each affected checkout. It evaluates the named
+configurations without building or activating them. No CI or extra tools required.
+
+```sh
+nix flake check --no-build --all-systems --no-write-lock-file
+```
+
+For shared changes, also run it in each available downstream checkout with
+the same local input that `renix` uses:
+
+```sh
+nix flake check --no-build --all-systems --no-write-lock-file \
+  --override-input dotfiles "git+file://$HOME/dotfiles"
 ```
 
 ## Activation and updates

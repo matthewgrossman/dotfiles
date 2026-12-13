@@ -19,7 +19,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Third-party agent skills (nix/modules/third-party-skills.nix).
+    # Third-party agent skills (nix/modules/agents/third-party-skills.nix).
     mattpocock-skills = {
       url = "git+https://github.com/mattpocock/skills?shallow=1";
       flake = false;
@@ -44,18 +44,28 @@
       lib = import ./nix/lib { dotfiles = self; };
 
       homeManagerModules = {
-        common.imports = [
-          ./nix/modules/common.nix
-          (import ./nix/modules/third-party-skills.nix inputs)
-        ];
         default = self.homeManagerModules.common;
-        externalTools = ./nix/modules/external-tools.nix;
-        linux.imports = [
-          ./nix/modules/linux.nix
+        common = ./nix/modules/common.nix;
+        linux = ./nix/modules/linux.nix;
+        shell = ./nix/modules/shell.nix;
+        development = ./nix/modules/development.nix;
+        operations = ./nix/modules/operations.nix;
+        externalTools = ./nix/modules/agents/external-tools.nix;
+        agents.imports = [
+          ./nix/modules/agents
+          (import ./nix/modules/agents/third-party-skills.nix inputs)
+        ];
+        linuxTerminals.imports = [
+          ./nix/modules/terminals/linux.nix
           inputs.rex.homeManagerModules.default
         ];
       };
-      darwinModules.default = ./nix/modules/darwin.nix;
+      darwinModules = {
+        default = ./nix/modules/darwin;
+        apps = ./nix/modules/darwin/apps.nix;
+        preferences = ./nix/modules/darwin/preferences.nix;
+        terminals = ./nix/modules/terminals/darwin.nix;
+      };
 
       homeConfigurations = self.lib.mkLinuxHosts {
         inherit inputs;
