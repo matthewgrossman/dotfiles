@@ -1,6 +1,5 @@
 # Shared standalone Home Manager setup for non-NixOS Linux hosts, on top of
-# common.nix. Each profile sets home.username and records its own flake in
-# xdg.configFile."dotfiles/flake" for `renix`.
+# common.nix. mkLinuxHosts records the owning flake for `renix`.
 { pkgs, ... }:
 {
   imports = [ ./common.nix ];
@@ -27,7 +26,7 @@
   home.packages = with pkgs; [
     # On macOS, Herdr.app manages its own auto-updating ~/.local/bin/hc.
     herdr-core
-    # Distributions don't always ship zsh; linux/setup.sh makes this the login shell.
+    # Distributions don't always ship zsh; setup.sh makes this the login shell.
     zsh
   ];
 }

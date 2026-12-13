@@ -1,0 +1,15 @@
+{
+  system.primaryUser = "mg";
+  system.stateVersion = 6;
+  users.users.mg.home = "/Users/mg";
+
+  homebrew.casks = [
+    "balenaetcher"
+    "discord"
+    "ollama-app"
+    "signal"
+    "sonos"
+    "tailscale-app"
+    "zen"
+  ];
+}

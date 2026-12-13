@@ -1,18 +1,32 @@
-## macos
-### Bootstrapping a new Mac
-1. Sign in to Apple ID and start any macOS updates.
-1. Clone this repo (`git` prompts to install the Command Line Tools) and run
-   the setup script. It installs Homebrew and Determinate Nix if missing, then
-   activates nix-darwin. The personal Mac is the default; another Mac passes
-   its own flake, e.g. the work Mac's `~/dev/workfiles#darwin`:
-   ```sh
-   git clone https://github.com/matthewgrossman/dotfiles.git ~/dotfiles
-   ~/dotfiles/setup.sh
-   ```
-   `setup.sh` runs `darwin/setup.sh` or `linux/setup.sh` depending on the OS.
-   *(If nix-darwin refuses to replace an existing `/etc/zshrc` or `/etc/bashrc`, rename them to `*.before-nix-darwin` and re-run.)*
+# New machine
 
-After that, rebuild with `renix`. It reads the flake to use from
+Install Git first (`sudo apt-get install -y git` on Debian; on macOS sign in
+to Apple ID, start updates and let `git` install the Command Line Tools).
+
+```sh
+git clone https://github.com/matthewgrossman/dotfiles.git ~/dotfiles
+```
+
+Choose **one** machine. `setup.sh` installs Determinate Nix if missing,
+activates the named configuration and sets up the shell. No default target.
+
+| Machine | First activation |
+|---|---|
+| Personal Mac (Apple Silicon) | `~/dotfiles/setup.sh ~/dotfiles#macbook` |
+| Personal desktop (x86_64 Linux) | `~/dotfiles/setup.sh ~/dotfiles#desktop` |
+| eq14 (Debian) | `~/dotfiles/setup.sh ~/homelab#eq14` |
+
+For eq14, first clone `git clone https://github.com/matthewgrossman/homelab.git ~/homelab`
+and follow the host prerequisites in `~/homelab/README.md`. For work machines,
+use the target listed in `~/dev/workfiles/README.md`.
+
+See [nix.md](nix.md) for ownership, adding hosts and maintaining them.
+
+## Existing machines
+
+Moving from a platform or `user@host` target? Follow the [one-time migration guide](nix-migration.md).
+
+Rebuild with `renix`. It reads the flake to use from
 `~/.config/dotfiles/flake`, which each setup writes. On its own, `renix`
 applies only the Home Manager part (config files, CLI packages) in a few
 seconds, without sudo. On a Mac, `renix --system` runs the full
@@ -22,16 +36,15 @@ settings.
 Edits to existing files under `config/` apply immediately, since Home Manager
 links those files straight to this checkout. Adding or removing files there,
 and changes under `nix/` or to `flake.nix`, apply on the next `renix` (other
-machines `git pull` first). The work profiles pin dotfiles in their own lock
+machines `git pull` first). Homelab and workfiles pin dotfiles in their own lock
 file, but `renix` builds them against `~/dotfiles` as it is, uncommitted
-changes included; `renix --pinned` uses the locked commit. See the workfiles
-README.
+changes included; `renix --pinned` uses the locked commit.
 
-For another Mac, import this flake's `darwinModules.default` from a separate
-profile and set `system.primaryUser`, that user's `users.users.<name>.home`,
-`system.stateVersion`, and its flake in
-`home-manager.users.<name>.xdg.configFile."dotfiles/flake".text`. Casks only
-the personal Mac needs live in `nix/personal/darwin.nix`.
+## macOS
+Setup installs Homebrew before activating nix-darwin. If nix-darwin refuses
+to replace an existing `/etc/zshrc` or `/etc/bashrc`, rename the conflicting
+file to `*.before-nix-darwin` and rerun the same command. Personal casks live
+in `nix/hosts/macbook.nix`.
 
 The first casks installed are `google-drive` and `keepassxc` to unblock logins:
 1. Sign into Google Drive
@@ -278,25 +291,8 @@ There are some apps that can't be installed via that script:
 - AMD Chipset Driver ("Adrenalin")
 
 ## linux (Home Manager)
-Linux hosts use standalone Home Manager, split like the Macs: the shared
-`homeManagerModules.linux` (`nix/linux.nix`), plus `nix/personal/linux.nix`
-for the personal x86_64 machine (`#linux`, user `mg`):
-
-```sh
-sudo apt-get install -y git   # if missing
-git clone https://github.com/matthewgrossman/dotfiles.git ~/dotfiles
-~/dotfiles/setup.sh
-```
-
-It installs Determinate Nix if missing, activates Home Manager (renaming files
-in the way with a `.before-home-manager` suffix), and makes Home Manager's zsh
-the login shell. After that, rebuild with `renix`.
-
-Another Linux profile imports `homeManagerModules.linux` from a separate flake
-and sets `home.username` and its own flake in
-`xdg.configFile."dotfiles/flake".text`, then runs
-`~/dotfiles/setup.sh <flake>#<name>`, e.g. the work hosts'
-`~/dev/workfiles#linux`.
+Linux hosts use standalone Home Manager. Setup backs up conflicting files
+with a `.before-home-manager` suffix and makes Home Manager's zsh the login shell.
 
 ## wsl2 / ubuntu (older apt-based setup)
 1. Ensure you have github-allowlisted ssh keys

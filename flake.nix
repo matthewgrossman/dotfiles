@@ -48,6 +48,10 @@
     }:
     let
       thirdPartySkills = import ./nix/third-party-skills.nix inputs;
+      # repo is the checkout path relative to the managed user's home.
+      identity = repo: name: { config, ... }: {
+        xdg.configFile."dotfiles/flake".text = "${config.home.homeDirectory}/${repo}#${name}";
+      };
     in
     {
       homeManagerModules = {
@@ -64,14 +68,20 @@
         };
       };
 
-      # Personal x86_64 Linux machine.
-      homeConfigurations.linux = home-manager.lib.homeManagerConfiguration {
-        pkgs = nixpkgs.legacyPackages.x86_64-linux;
-        modules = [
-          self.homeManagerModules.linux
-          ./nix/personal/linux.nix
-          { home.username = "mg"; }
-        ];
+      lib.mkLinuxHosts = { repo, hosts, modules ? [ ] }:
+        builtins.mapAttrs (name: { system, module }:
+          home-manager.lib.homeManagerConfiguration {
+            pkgs = nixpkgs.legacyPackages.${system};
+            modules = [ self.homeManagerModules.linux (identity repo name) ] ++ modules ++ [ module ];
+          }
+        ) hosts;
+
+      homeConfigurations = self.lib.mkLinuxHosts {
+        repo = "dotfiles";
+        hosts.desktop = {
+          system = "x86_64-linux";
+          module = ./nix/hosts/desktop.nix;
+        };
       };
 
       # Shared macOS setup. Each profile sets system.primaryUser, that user's
@@ -84,18 +94,25 @@
         ];
       };
 
-      # Personal Apple Silicon Mac.
-      darwinConfigurations.darwin = nix-darwin.lib.darwinSystem {
-        system = "aarch64-darwin";
-        modules = [
-          self.darwinModules.default
-          ./nix/personal/darwin.nix
-          {
-            system.primaryUser = "mg";
-            system.stateVersion = 6;
-            users.users.mg.home = "/Users/mg";
+      lib.mkDarwinHosts = { repo, hosts, modules ? [ ] }:
+        builtins.mapAttrs (name: { system, module }:
+          nix-darwin.lib.darwinSystem {
+            inherit system;
+            modules = [
+              self.darwinModules.default
+              ({ config, ... }: {
+                home-manager.users.${config.system.primaryUser}.imports = [ (identity repo name) ];
+              })
+            ] ++ modules ++ [ module ];
           }
-        ];
+        ) hosts;
+
+      darwinConfigurations = self.lib.mkDarwinHosts {
+        repo = "dotfiles";
+        hosts.macbook = {
+          system = "aarch64-darwin";
+          module = ./nix/hosts/macbook.nix;
+        };
       };
     };
 }

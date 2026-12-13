@@ -321,7 +321,7 @@ _renix_run() {
 
 # rebuild this host from the flake its Home Manager config recorded in
 # ~/.config/dotfiles/flake: nix-darwin on Macs, standalone Home Manager elsewhere.
-# Flakes with a `dotfiles` input (workfiles) build against the ~/dotfiles
+# Flakes with a `dotfiles` input (workfiles, homelab) build against the ~/dotfiles
 # checkout, uncommitted changes included; --pinned uses the locked commit.
 # --system runs the full darwin-rebuild. Extra args pass through to nix.
 renix() {
@@ -332,7 +332,7 @@ renix() {
         shift
     done
     if [[ ! -r "$file" ]]; then
-        echo "renix: $file is missing; run darwin-rebuild or home-manager switch with --flake once" >&2
+        echo "renix: $file is missing; run ~/dotfiles/setup.sh /path/to/checkout#machine once" >&2
         return 1
     fi
     flake=$(<"$file")

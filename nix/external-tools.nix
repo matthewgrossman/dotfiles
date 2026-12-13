@@ -40,11 +40,14 @@ in
     })
 
     (lib.mkIf cfg.pi.enable {
-      home.sessionPath = [ "$HOME/.pi/agent/bin" ];
+      home.sessionPath = [
+        "$HOME/.config/pi/bin"
+        "$HOME/.pi/agent/bin"
+      ];
 
       # Bootstrap pi via its official installer when not yet present.
       home.activation.installPi = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        if [ ! -x "$HOME/.pi/agent/bin/pi" ] && [ ! -x "$HOME/bin/pi" ]; then
+        if [ ! -x "$HOME/.config/pi/bin/pi" ] && [ ! -x "$HOME/.pi/agent/bin/pi" ] && [ ! -x "$HOME/bin/pi" ]; then
           # The installer needs Node.js and npm, which may not be on PATH yet.
           # Run detached from /dev/tty with TERM=dumb so pi's installer skips
           # interactive prompts and animations on both macOS and Linux.

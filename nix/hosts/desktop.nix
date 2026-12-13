@@ -1,0 +1,3 @@
+{
+  home.username = "mg";
+}
