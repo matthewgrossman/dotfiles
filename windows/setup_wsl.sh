@@ -21,7 +21,6 @@ sudo apt install -y \
     python3-pip \
     fswatch \
     net-tools \
-    ansible \
     nmap \
 
 chsh --shell /usr/bin/zsh

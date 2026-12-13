@@ -87,7 +87,6 @@
 
       # Homelab / ops
       age
-      ansible
       lazydocker
       rclone
       sops

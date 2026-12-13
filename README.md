@@ -14,8 +14,9 @@ activates the named configuration and sets up the shell. No default target.
 |---|---|
 | Personal Mac (Apple Silicon) | `~/dotfiles/setup.sh ~/dotfiles#macbook` |
 | eq14 (Debian) | `~/dotfiles/setup.sh ~/homelab#eq14` |
+| rpi4agoura (64-bit Ubuntu) | `~/dotfiles/setup.sh ~/homelab#rpi4agoura` |
 
-For eq14, first clone `git clone https://github.com/matthewgrossman/homelab.git ~/homelab`
+For either homelab node, first clone `git clone https://github.com/matthewgrossman/homelab.git ~/homelab`
 and follow the host prerequisites in `~/homelab/README.md`. For work machines,
 use the target listed in `~/dev/workfiles/README.md`.
 

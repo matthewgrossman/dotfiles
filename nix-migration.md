@@ -12,8 +12,8 @@ may be stale. Preserve local changes when pulling the relevant repos.
   run `renix --system`. For the old `#darwin` target, switch explicitly once:
   `sudo -H darwin-rebuild switch --flake ~/dotfiles#macbook`.
 - **Homelab:** eq14 has already moved to `~/homelab#eq14`. Pull both repos
-  together. rpi4agoura belongs to homelab; ownership alone doesn't mean it has
-  a Nix target. Neither `#linux` nor `#desktop` is a dotfiles deployment.
+  together. For the Pi, confirm 64-bit Ubuntu and follow the homelab README
+  for `~/homelab#rpi4agoura`. Neither `#linux` nor `#desktop` is a dotfiles deployment.
 - **Work VPS and work MacBook:** use `~/dev/workfiles`. Check the actual
   names and current migration status there. Don't activate personal targets.
 
