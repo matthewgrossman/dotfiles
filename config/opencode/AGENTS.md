@@ -1,6 +1,6 @@
 # Global agent instructions
 
-Shared by OpenCode, Claude Code, Codex and Pi (linked in `nix/modules/agents/default.nix`).
+Shared by OpenCode, Claude Code, Codex and Pi (linked in `nix/modules/links.nix`).
 
 ## Terminal multiplexer
 

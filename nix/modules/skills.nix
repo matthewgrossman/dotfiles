@@ -1,16 +1,17 @@
 # Agent skills, linked into ~/.agents/skills (OpenCode, Codex, Pi) and
 # ~/.claude/skills (Claude Code). Skills in a checkout's skills/ folder link to
 # the checkout, so edits apply without `renix`; adding or removing one needs
-# `git add` and `renix`. Third-party skills come from flake inputs
-# (nix/modules/agents/third-party-skills.nix). Skills other tools install there are left alone.
+# `git add` and `renix`. Third-party skills use the inputs pinned by dotfiles.
 {
   config,
+  dotfiles,
   lib,
   ...
 }:
 let
   cfg = config.agentSkills;
   home = config.home.homeDirectory;
+  inputs = dotfiles.inputs;
 
   # One link per skill folder in `source`, pointing at the same folder under
   # `checkout` so the link follows the working tree.
@@ -49,11 +50,21 @@ in
   config = {
     agentSkills.localDirs = [
       {
-        source = ../../../skills;
+        source = ../../skills;
         checkout = "${home}/dotfiles/skills";
       }
     ];
-    agentSkills.links = lib.mkMerge (map localSkills cfg.localDirs);
+    agentSkills.links = lib.mkMerge ([
+      {
+        grill-me = "${inputs.mattpocock-skills}/skills/productivity/grill-me";
+        grilling = "${inputs.mattpocock-skills}/skills/productivity/grilling";
+        tdd = "${inputs.mattpocock-skills}/skills/engineering/tdd";
+        codebase-design = "${inputs.mattpocock-skills}/skills/engineering/codebase-design";
+        show-me = "${inputs.humanlayer-skills}/plugins/show-me/skills/show-me";
+        code-review = "${inputs.open-agents}/.agents/skills/code-review";
+        thermo-nuclear-code-quality-review = "${inputs.cursor-plugins}/cursor-team-kit/skills/thermo-nuclear-code-quality-review";
+      }
+    ] ++ map localSkills cfg.localDirs);
 
     home.file = lib.concatMapAttrs (name: source: {
       ".agents/skills/${name}".source = source;
