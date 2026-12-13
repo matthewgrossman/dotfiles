@@ -4,7 +4,7 @@
   ...
 }:
 let
-  configRoot = ../config;
+  configRoot = ../../config;
   dotfilesConfigDir = "${config.home.homeDirectory}/dotfiles/config";
   mkLink = relPath: config.lib.file.mkOutOfStoreSymlink "${dotfilesConfigDir}/${relPath}";
 

@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -129,7 +130,7 @@ in
   };
 
   # Keep the Mac awake on AC power (mirrors `sudo pmset -c sleep 0`).
-  system.activationScripts.postActivation.text = ''
+  system.activationScripts.postActivation.text = lib.mkBefore ''
     pmset -c sleep 0
   '';
 
@@ -140,9 +141,7 @@ in
     useUserPackages = false;
     backupFileExtension = "hm-bak";
     users.${primaryUser} = {
-      imports = [ ./common.nix ];
-
-      # Self-updating tools installed outside nixpkgs (defined in nix/external-tools.nix).
+      # Self-updating tools installed outside nixpkgs (defined in nix/modules/external-tools.nix).
       externalTools = {
         opencode.enable = true;
         pi.enable = true;

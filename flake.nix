@@ -19,7 +19,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Third-party agent skills (nix/third-party-skills.nix).
+    # Third-party agent skills (nix/modules/third-party-skills.nix).
     mattpocock-skills = {
       url = "git+https://github.com/mattpocock/skills?shallow=1";
       flake = false;
@@ -39,44 +39,26 @@
   };
 
   outputs =
-    inputs@{
-      self,
-      nixpkgs,
-      nix-darwin,
-      home-manager,
-      ...
-    }:
-    let
-      thirdPartySkills = import ./nix/third-party-skills.nix inputs;
-      # repo is the checkout path relative to the managed user's home.
-      identity = repo: name: { config, ... }: {
-        xdg.configFile."dotfiles/flake".text = "${config.home.homeDirectory}/${repo}#${name}";
-      };
-    in
+    inputs@{ self, ... }:
     {
-      homeManagerModules = {
-        common = ./nix/common.nix;
-        externalTools = ./nix/external-tools.nix;
-        default = ./nix/common.nix;
-        # Shared non-NixOS Linux setup. Each profile sets home.username.
-        linux = {
-          imports = [
-            ./nix/linux.nix
-            thirdPartySkills
-            inputs.rex.homeManagerModules.default
-          ];
-        };
-      };
+      lib = import ./nix/lib { dotfiles = self; };
 
-      lib.mkLinuxHosts = { repo, hosts, modules ? [ ] }:
-        builtins.mapAttrs (name: { system, module }:
-          home-manager.lib.homeManagerConfiguration {
-            pkgs = nixpkgs.legacyPackages.${system};
-            modules = [ self.homeManagerModules.linux (identity repo name) ] ++ modules ++ [ module ];
-          }
-        ) hosts;
+      homeManagerModules = {
+        common.imports = [
+          ./nix/modules/common.nix
+          (import ./nix/modules/third-party-skills.nix inputs)
+        ];
+        default = self.homeManagerModules.common;
+        externalTools = ./nix/modules/external-tools.nix;
+        linux.imports = [
+          ./nix/modules/linux.nix
+          inputs.rex.homeManagerModules.default
+        ];
+      };
+      darwinModules.default = ./nix/modules/darwin.nix;
 
       homeConfigurations = self.lib.mkLinuxHosts {
+        inherit inputs;
         repo = "dotfiles";
         hosts.desktop = {
           system = "x86_64-linux";
@@ -84,30 +66,8 @@
         };
       };
 
-      # Shared macOS setup. Each profile sets system.primaryUser, that user's
-      # home directory, and system.stateVersion.
-      darwinModules.default = {
-        imports = [
-          ./nix/darwin.nix
-          home-manager.darwinModules.home-manager
-          { home-manager.sharedModules = [ thirdPartySkills ]; }
-        ];
-      };
-
-      lib.mkDarwinHosts = { repo, hosts, modules ? [ ] }:
-        builtins.mapAttrs (name: { system, module }:
-          nix-darwin.lib.darwinSystem {
-            inherit system;
-            modules = [
-              self.darwinModules.default
-              ({ config, ... }: {
-                home-manager.users.${config.system.primaryUser}.imports = [ (identity repo name) ];
-              })
-            ] ++ modules ++ [ module ];
-          }
-        ) hosts;
-
       darwinConfigurations = self.lib.mkDarwinHosts {
+        inherit inputs;
         repo = "dotfiles";
         hosts.macbook = {
           system = "aarch64-darwin";

@@ -1,4 +1,8 @@
+{ dotfiles, ... }:
 {
+  imports = [ dotfiles.darwinModules.default ];
+  home-manager.users.mg.imports = [ dotfiles.homeManagerModules.common ];
+
   system.primaryUser = "mg";
   system.stateVersion = 6;
   users.users.mg.home = "/Users/mg";

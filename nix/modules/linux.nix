@@ -1,9 +1,6 @@
-# Shared standalone Home Manager setup for non-NixOS Linux hosts, on top of
-# common.nix. mkLinuxHosts records the owning flake for `renix`.
+# Linux-specific additions. Hosts import common separately.
 { pkgs, ... }:
 {
-  imports = [ ./common.nix ];
-
   # Session variables and paths for Nix on a non-NixOS distribution.
   targets.genericLinux.enable = true;
 

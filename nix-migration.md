@@ -3,6 +3,15 @@
 Read [nix.md](nix.md) for the lasting design. This guide is for agents on
 machines configured **before** the change. For a new machine use the README.
 
+**Already migrated to a named host?** There were two changes: named targets,
+then explicit host imports. The target names did not change a second time.
+Personal hosts already have the new imports in dotfiles: pull, check the
+recorded target and use `renix` (`renix --system` for a full Mac rebuild).
+For workfiles, check step 2 even if the recorded name is correct. A checkout
+using the first builders needs a code change before using new local dotfiles.
+Until then, `renix --pinned` can use the previous compatible lock **with the
+previous owning flake**. Don't mix revisions halfway through a port.
+
 ## Why this changed
 
 On eq14, activating the generic personal Linux profile replaced the homelab
@@ -32,7 +41,8 @@ the personal desktop. Preserve local edits when bringing checkouts up to date.
 | `~/homelab#mg@eq14` | `~/homelab#eq14` | Already switched and verified on eq14 |
 | `~/dev/workfiles#linux` or `#darwin` | `~/dev/workfiles#<machine>` | Inspect workfiles on a work host; names not assigned here |
 
-If the correct named target is already recorded, skip to verification. If a
+If the correct named target is recorded and the imports below are in place,
+skip to verification. If a
 different machine shared a generic profile, give it its own key. Don't assume
 that every machine of the same architecture should use the first named host.
 
@@ -45,11 +55,20 @@ existing profiles usable until their replacements are ready.
 1. Compare the old outputs and modules with `~/dotfiles/flake.nix` and the
    example in [nix.md](nix.md). Preserve work-specific modules, inputs, user,
    home directory, architecture, state versions and any special arguments.
-2. Use `dotfiles.lib.mkLinuxHosts` or `dotfiles.lib.mkDarwinHosts` with
-   `repo = "dev/workfiles"`. Put shared work additions in `modules` and each
-   machine's settings in `nix/hosts/<machine>.nix`. Register `hosts.<machine>`
-   with `system` and `module`. Remove the old manual `dotfiles/flake` setting
-   for converted hosts; the builder supplies it. Track new files with `git add`.
+2. Bind `outputs = inputs@{ dotfiles, ... }: ...`. Pass `inherit inputs;`,
+   `repo = "dev/workfiles";` and `hosts` to `dotfiles.lib.mkLinuxHosts` or
+   `dotfiles.lib.mkDarwinHosts`. The old builder-level `modules` argument is
+   gone. Register `hosts.<machine>` with `system` and `module`. Each host is
+   a `{ dotfiles, inputs, ... }:` module in `nix/hosts/`. Move shared work
+   additions to `nix/modules/` and import them from the relevant hosts.
+   - Linux: import `dotfiles.homeManagerModules.linux` and
+     `dotfiles.homeManagerModules.common` explicitly, like [desktop](nix/hosts/desktop.nix).
+   - Mac: import `dotfiles.darwinModules.default` at system level and
+     `dotfiles.homeManagerModules.common` under `home-manager.users.<user>.imports`,
+     like [macbook](nix/hosts/macbook.nix). Provide `inputs.nix-darwin`.
+     The builder already integrates Home Manager.
+   - Remove manual `dotfiles/flake` settings for converted hosts. Update any
+     direct references to moved module files. Track new files with `git add`.
 3. Once the builders are published in dotfiles, run `nix flake update dotfiles`
    from workfiles. Review the lock diff and verify the new output with the
    locked input. For local evaluation before publication, pass
@@ -92,8 +111,7 @@ steps still requiring the user. Use `renix` for future changes.
 
 ## Retire this guide
 
-After publishing dotfiles, update homelab's dotfiles lock, remove the temporary
-`mkLinuxHosts` fallback in `~/homelab/flake.nix` and verify the pinned eq14
-build. Once all existing machines are verified and the downstream locks use
-the builders, remove obsolete aliases, this file and its README link. Keep
+Homelab has adopted the shared builders; the temporary fallback is gone.
+Once all existing machines are verified and the downstream locks use the
+explicit-import builders, remove obsolete aliases, this file and its README link. Keep
 the lasting conventions in `nix.md`.
