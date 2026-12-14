@@ -20,5 +20,10 @@ terminals or agents, and use only that one's CLI:
   (`herdr-app do space.new` with `folder`, `argv` and `"focus": false`) or ask
   the user.
 - `$REX_BLOCK` set: Rex. Load the `rex` skill before using `rex`; your pane is
-  `$REX_BLOCK`.
+  `$REX_BLOCK`. To message another agent, find its block in `rex block ls` (or
+  the pane the user names), then type the message and press Enter:
+  `rex send -b BLOCK "[from $REX_BLOCK] <message>"` and
+  `rex send-key -b BLOCK enter`. Start with `[from $REX_BLOCK]` so it can reply
+  the same way. This types into its prompt, so send only when
+  `rex block call -b BLOCK program_status` says it isn't `blocked`.
 - Neither: no multiplexer. Run helpers as plain background processes.
