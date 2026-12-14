@@ -12,8 +12,8 @@ local function nav(wincmd, dir)
     return
   end
 
-  -- The Herdr app's ctrl-h/j/k/l are handled by the `vimnav` mods in ~/.config/herdr-app.
-  if vim.env.HC_TERMINAL_ID and vim.env.HC_TERMINAL_ID ~= '' then
+  -- Remote Herdr terminals have an ID even when only the desktop has herdr-app.
+  if (vim.env.HC_TERMINAL_ID or '') ~= '' and vim.fn.executable('herdr-app') == 1 then
     vim.system({ 'herdr-app', 'do', 'pane.go', '--direction', dir })
   elseif vim.env.TMUX and vim.env.TMUX ~= '' then
     local tmux = { left = 'Left', down = 'Down', up = 'Up', right = 'Right' }
