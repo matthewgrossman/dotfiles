@@ -42,6 +42,13 @@ fi
 
 generation=$(nix build --no-link --print-out-paths \
     "$repo#homeConfigurations.\"$host\".activationPackage")
+
+# Start user services at boot and keep them running after SSH logout.
+if [[ -d /run/systemd/system ]] && command -v loginctl >/dev/null &&
+    [[ $(loginctl show-user "$UID" -p Linger --value) != yes ]]; then
+    sudo loginctl enable-linger "$UID"
+fi
+
 mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles"
 "$generation/home-path/bin/home-manager" switch -b before-home-manager --flake "$1"
 

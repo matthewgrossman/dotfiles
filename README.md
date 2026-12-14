@@ -8,7 +8,8 @@ git clone https://github.com/matthewgrossman/dotfiles.git ~/dotfiles
 ```
 
 Choose **one** machine. `setup.sh` installs Determinate Nix if missing,
-activates the named configuration and sets up the shell. No default target.
+activates the named configuration and sets up the shell. On systemd Linux it
+also enables user lingering so services start at boot and survive logout.
 
 | Machine | First activation |
 |---|---|
@@ -16,8 +17,8 @@ activates the named configuration and sets up the shell. No default target.
 | eq14 (Debian) | `~/dotfiles/setup.sh ~/homelab#eq14` |
 | rpi4agoura (64-bit Ubuntu) | `~/dotfiles/setup.sh ~/homelab#rpi4agoura` |
 
-For either homelab node, first clone `git clone https://github.com/matthewgrossman/homelab.git ~/homelab`
-and follow the host prerequisites in `~/homelab/README.md`. For work machines,
+For either homelab node, first follow the [homelab setup instructions](https://github.com/matthewgrossman/homelab#first-setup)
+for the host prerequisites and Git access. For work machines,
 use the target listed in `~/dev/workfiles/README.md`.
 
 See [nix.md](nix.md) for ownership, adding hosts and maintaining them.
