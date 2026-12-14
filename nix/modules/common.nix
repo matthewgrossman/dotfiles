@@ -6,9 +6,8 @@
 }:
 {
   imports = [
-    ./external-tools.nix
+    ./development.nix
     ./links.nix
-    ./skills.nix
   ];
 
   home.username = lib.mkDefault "mg";
@@ -22,76 +21,29 @@
 
   programs.home-manager.enable = true;
 
-  externalTools = {
-    opencode.enable = lib.mkDefault true;
-    pi.enable = lib.mkDefault true;
-    codex.enable = lib.mkDefault true;
-  };
-
   # Don't auto-restart user services on switch so OpenCode can run `home-manager switch`
   # without killing its own running session; restart manually when ready.
   systemd.user.startServices = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (lib.mkDefault "suggest");
 
-  home.packages =
-    with pkgs;
-    [
-      # Shell and navigation
-      atuin
-      bat
-      eza
-      fd
-      fzf
-      neovim
-      ranger
-      tmux
-      tree-sitter
-      yazi
-      zoxide
-      zsh-autosuggestions
-      zsh-syntax-highlighting
-
-      # Git and GitHub
-      delta
-      gh
-      git
-      git-lfs
-      lazygit
-
-      # Languages and tooling
-      go
-      nodejs
-      python3
-      ruff
-      rustup
-      shellcheck
-      uv
-
-      # Data, networking, and system inspection
-      btop
-      gron
-      htop
-      iperf3
-      jless
-      jq
-      ncdu
-      nmap
-      ripgrep
-      rsync
-      smartmontools
-      tlrc
-      tree
-      unzip
-      wakeonlan
-      wget
-      yq-go
-
-      # Homelab / ops
-      age
-      lazydocker
-      rclone
-      sops
-    ]
-    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-      lm_sensors
-    ];
+  # Interactive SSH essentials, including the tools used by Zsh and Git.
+  home.packages = with pkgs; [
+    bat
+    curl
+    delta
+    fd
+    fzf
+    git
+    htop
+    jq
+    ncdu
+    neovim
+    ripgrep
+    rsync
+    tmux
+    tree
+    unzip
+    wget
+    zsh-autosuggestions
+    zsh-syntax-highlighting
+  ];
 }

@@ -20,8 +20,12 @@ let
     "zsh"
   ];
 
-  topLevelEntries = builtins.removeAttrs (builtins.readDir configRoot)
-    (lib.optional (!pkgs.stdenv.hostPlatform.isDarwin) "hammerspoon");
+  development = config.dotfiles.development;
+  topLevelEntries = if development then
+    builtins.removeAttrs (builtins.readDir configRoot)
+      (lib.optional (!pkgs.stdenv.hostPlatform.isDarwin) "hammerspoon")
+  else
+    lib.getAttrs [ "git" "nvim" "ripgrep" "tmux" "zsh" ] (builtins.readDir configRoot);
 
   dirLinks = lib.concatMapAttrs (
     name: type:
@@ -60,10 +64,10 @@ in
   home.file.".zshenv".source = mkLink "zsh/.zshenv";
 
   # One set of global agent instructions for every agent.
-  home.file.".claude/CLAUDE.md".source = mkLink "opencode/AGENTS.md";
-  home.file.".codex/AGENTS.md".source = mkLink "opencode/AGENTS.md";
+  home.file.".claude/CLAUDE.md" = lib.mkIf development { source = mkLink "opencode/AGENTS.md"; };
+  home.file.".codex/AGENTS.md" = lib.mkIf development { source = mkLink "opencode/AGENTS.md"; };
 
-  xdg.configFile = dirLinks // topLevelFileLinks // perFileLinks // {
+  xdg.configFile = dirLinks // topLevelFileLinks // perFileLinks // lib.optionalAttrs development {
     "pi/AGENTS.md".source = mkLink "opencode/AGENTS.md";
   };
 }

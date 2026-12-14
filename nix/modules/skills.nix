@@ -47,7 +47,7 @@ in
     };
   };
 
-  config = {
+  config = lib.mkIf config.dotfiles.development {
     agentSkills.localDirs = [
       {
         source = ../../skills;

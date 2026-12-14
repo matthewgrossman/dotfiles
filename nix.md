@@ -25,10 +25,13 @@ Keep related settings together. Extract a module for an independent responsibili
 actual reuse, or when a file gets hard to navigate. Avoid speculative profiles,
 per-package-category files and host checks inside shared modules.
 
-- `homeManagerModules.common` provides shell and `renix`, development and
-  operations tools, and imports `external-tools.nix`, `links.nix` and `skills.nix`.
-- `homeManagerModules.linux` adds standalone Linux integration, Zsh, Rex and
-  Herdr. It's for non-NixOS systems. See `~/homelab/nix/hosts/eq14.nix`.
+- `homeManagerModules.common` provides the SSH essentials (Zsh config, `renix`,
+  Git, Neovim, tmux and diagnostics). `development.nix` adds the usual
+  workstation tools, language toolchains and coding agents by default.
+- `homeManagerModules.linux` adds standalone Linux integration and Zsh.
+  On an appliance such as `rpi4agoura`, set `dotfiles.development = false;`
+  to skip the workstation tools, agent installers, skills, extra config links,
+  Rex and Herdr. Disabling installers doesn't uninstall existing binaries.
 - `darwinModules.default` provides macOS settings, apps and CLI additions.
   Import `common` under `home-manager.users.<user>.imports` as in
   [macbook.nix](nix/hosts/macbook.nix). Personal casks belong in the host.

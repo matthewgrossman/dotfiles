@@ -1,5 +1,5 @@
 # Linux-specific additions. Hosts import common separately.
-{ pkgs, ... }:
+{ config, lib, pkgs, ... }:
 {
   # Session variables and paths for Nix on a non-NixOS distribution.
   targets.genericLinux.enable = true;
@@ -9,15 +9,11 @@
   # init.lua stays ours (config/rex, linked in links.nix). No ssh guard: it needs
   # home-manager to own ~/.ssh/config; run `rex terminfo setup` instead if wanted.
   programs.rex = {
-    enable = true;
+    enable = config.dotfiles.development;
     sshGuard = false;
   };
-  services.rex.enable = true;
+  services.rex.enable = config.dotfiles.development;
 
-  home.packages = with pkgs; [
-    # On macOS, Herdr.app manages its own auto-updating ~/.local/bin/hc.
-    herdr-core
-    # Distributions don't always ship zsh; setup.sh makes this the login shell.
-    zsh
-  ];
+  # setup.sh makes Zsh the login shell even on non-development hosts.
+  home.packages = [ pkgs.zsh ] ++ lib.optional config.dotfiles.development pkgs.herdr-core;
 }
