@@ -25,7 +25,9 @@ See [nix.md](nix.md) for ownership, adding hosts and maintaining them.
 
 ## Existing machines
 
-Moving from a platform or `user@host` target? Follow the [one-time migration guide](nix-migration.md).
+On a work machine updating to the shared builders, read the
+[one-time migration guide](nix-migration.md) **before `renix`**, even if the
+machine already has a named target.
 
 Rebuild with `renix`. It reads the flake to use from
 `~/.config/dotfiles/flake`, which each setup writes. On its own, `renix`
