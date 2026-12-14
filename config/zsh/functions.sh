@@ -325,6 +325,16 @@ _renix_run() {
 # checkout, uncommitted changes included; --pinned uses the locked commit.
 # --system runs the full darwin-rebuild. Extra args pass through to nix.
 renix() {
+    # A single positional argument is an SSH destination, never a flake name.
+    if [[ -n ${1:-} && $1 != -* ]]; then
+        if (( $# != 1 )); then
+            echo 'usage: renix [user@]host' >&2
+            return 2
+        fi
+        _renix_run ssh -o ForwardAgent=no -- "$1" 'bash -s' < "$HOME/dotfiles/config/zsh/renix-remote.sh"
+        return $?
+    fi
+
     local flake file="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/flake"
     local system=0 pinned=0
     while [[ "$1" == --system || "$1" == --pinned ]]; do

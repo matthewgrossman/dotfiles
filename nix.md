@@ -75,3 +75,17 @@ edits. Use `renix --system` for system-level Mac changes. To update a downstream
 pin, publish dotfiles first, run `nix flake update dotfiles` in the owner,
 verify with `renix --pinned` and commit the lock. A renamed target needs one
 explicit switch before `renix` can read its new name.
+
+## Remote rebuilds
+
+`renix <ssh-target>` uses normal SSH aliases, without agent forwarding. The
+target's recorded flake selects its checkout and machine. Its own Git access
+must work noninteractively. Use `setup.sh` on the host once before remote use.
+
+Push the changes you want deployed. The remote checks `~/dotfiles` and the
+owning checkout (once if identical), fetches their same-named branches on
+`origin`, then fast-forwards both and runs the updated local `renix` there.
+Dirty trees, untracked files, detached branches and local-only commits block
+the update. No automatic stashes or resets. If activation fails the commits
+remain checked out; fix the problem and rerun. This runs Home Manager only,
+not a Mac system rebuild or a forced Compose restart.

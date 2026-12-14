@@ -33,6 +33,10 @@ seconds, without sudo. On a Mac, `renix --system` runs the full
 `darwin-rebuild`, which is needed for casks, macOS defaults and other system
 settings.
 
+`renix eq14` or `renix mg@rpi4agoura` uses SSH to update and rebuild an
+already bootstrapped host. Push first: it fast-forwards the host's own Git
+checkouts, not files from your laptop. See [remote rebuilds](nix.md#remote-rebuilds).
+
 `nix/modules/links.nix` links tracked configuration from `config/`.
 Edits to existing linked files under `config/` apply immediately, since Home Manager
 links those files straight to this checkout. Adding or removing files there,
