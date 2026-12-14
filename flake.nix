@@ -46,11 +46,9 @@
       homeManagerModules = {
         default = self.homeManagerModules.common;
         common = ./nix/modules/common.nix;
+        development = ./nix/modules/development.nix;
         externalTools = ./nix/modules/external-tools.nix;
-        linux.imports = [
-          ./nix/modules/linux.nix
-          inputs.rex.homeManagerModules.default
-        ];
+        linux = ./nix/modules/linux.nix;
       };
       darwinModules.default = ./nix/modules/darwin.nix;
 

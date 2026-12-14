@@ -26,14 +26,16 @@ actual reuse, or when a file gets hard to navigate. Avoid speculative profiles,
 per-package-category files and host checks inside shared modules.
 
 - `homeManagerModules.common` provides the SSH essentials (Zsh config, `renix`,
-  Git, Neovim, tmux and diagnostics). `development.nix` adds the usual
-  workstation tools, language toolchains and coding agents by default.
+  Git, Neovim, tmux and diagnostics).
 - `homeManagerModules.linux` adds standalone Linux integration and Zsh.
-  On an appliance such as `rpi4agoura`, set `dotfiles.development = false;`
-  to skip the workstation tools, agent installers, skills, extra config links,
-  Rex and Herdr. Disabling installers doesn't uninstall existing binaries.
+  These two imports are enough for `rpi4agoura`.
+- `homeManagerModules.development` adds workstation tools, coding agents,
+  skills, extra config links and Linux terminal tools. Import it on development
+  hosts such as eq14 and the MacBook. Omit it elsewhere. Use imports for
+  composition, not custom enable flags. External installers don't uninstall
+  existing binaries when you remove the import.
 - `darwinModules.default` provides macOS settings, apps and CLI additions.
-  Import `common` under `home-manager.users.<user>.imports` as in
+  Select user modules under `home-manager.users.<user>.imports` as in
   [macbook.nix](nix/hosts/macbook.nix). Personal casks belong in the host.
 
 ## Adding a machine

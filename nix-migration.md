@@ -31,9 +31,11 @@ architectures, inputs, work-only settings and overrides.
    import `dotfiles.darwinModules.default` and put `dotfiles.homeManagerModules.common`
    in the user's imports. See [macbook.nix](nix/hosts/macbook.nix) for wiring,
    not personal apps. Review shared Homebrew choices against work requirements.
-3. If already using granular imports, remove `shell`, `development`, `operations`
-   and `agents` (now in `common`), `linuxTerminals` (now in `linux`), and
-   Darwin `apps`, `preferences` and `terminals` (now in `default`).
+3. Import `dotfiles.homeManagerModules.development` alongside `common` on
+   development machines to keep toolchains, agents, skills and Linux terminal
+   tools. Remove the old `shell`, `operations`, `agents`, `linuxTerminals` and
+   Darwin `apps`, `preferences` and `terminals` imports. Remove any old
+   development toggle: the import itself selects these tools.
 4. Track new files, run `nix flake update dotfiles` in workfiles, review the
    lock diff and run both [checks](nix.md#check-and-apply). Compare packages,
    links and services before switching. Document the real bootstrap commands.

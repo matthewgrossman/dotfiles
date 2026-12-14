@@ -1,14 +1,16 @@
-{ config, lib, pkgs, ... }:
+{ dotfiles, hostSystem, lib, pkgs, ... }:
+let
+  # Imports are resolved before pkgs is available.
+  linux = lib.hasSuffix "-linux" hostSystem;
+in
 {
-  imports = [ ./external-tools.nix ./skills.nix ];
+  imports = [
+    ./external-tools.nix
+    ./skills.nix
+    (import ./links.nix).development
+  ] ++ lib.optional linux dotfiles.inputs.rex.homeManagerModules.default;
 
-  options.dotfiles.development = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "Include development tools, coding agents and workstation extras.";
-  };
-
-  config = lib.mkIf config.dotfiles.development {
+  config = {
     externalTools = {
       opencode.enable = lib.mkDefault true;
       pi.enable = lib.mkDefault true;
@@ -47,6 +49,13 @@
       lazydocker
       rclone
       sops
-    ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ lm_sensors ];
+    ] ++ lib.optionals linux [ lm_sensors herdr-core ];
+  } // lib.optionalAttrs linux {
+    # On macOS the Homebrew casks provide Rex and Herdr.
+    programs.rex = {
+      enable = true;
+      sshGuard = false; # We don't manage ~/.ssh/config with Home Manager.
+    };
+    services.rex.enable = true;
   };
 }

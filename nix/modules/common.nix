@@ -5,10 +5,7 @@
   ...
 }:
 {
-  imports = [
-    ./development.nix
-    ./links.nix
-  ];
+  imports = [ (import ./links.nix).common ];
 
   home.username = lib.mkDefault "mg";
   home.homeDirectory = lib.mkDefault (

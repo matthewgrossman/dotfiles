@@ -1,73 +1,41 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
 let
-  configRoot = ../../config;
-  dotfilesConfigDir = "${config.home.homeDirectory}/dotfiles/config";
-  mkLink = relPath: config.lib.file.mkOutOfStoreSymlink "${dotfilesConfigDir}/${relPath}";
+  root = ../../config;
+  base = [ "git" "nvim" "ripgrep" "tmux" "zsh" ];
+  # Keep these directories writable for app state. Link only tracked files.
+  perFile = [ "git" "herdr-app" "opencode" "pi" "zed" "zsh" ];
 
-  # These applications write generated data alongside their configuration, so
-  # keep their destination directories real and link only tracked files.
-  fileLinkDirs = [
-    "git"
-    "herdr-app"
-    "opencode"
-    "pi"
-    "zed"
-    "zsh"
-  ];
+  link = config: path:
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/config/${path}";
 
-  development = config.dotfiles.development;
-  topLevelEntries = if development then
-    builtins.removeAttrs (builtins.readDir configRoot)
-      (lib.optional (!pkgs.stdenv.hostPlatform.isDarwin) "hammerspoon")
-  else
-    lib.getAttrs [ "git" "nvim" "ripgrep" "tmux" "zsh" ] (builtins.readDir configRoot);
-
-  dirLinks = lib.concatMapAttrs (
-    name: type:
-    if type == "directory" && !(builtins.elem name fileLinkDirs) then
-      { ${name}.source = mkLink name; }
-    else
-      { }
-  ) topLevelEntries;
-
-  topLevelFileLinks = lib.concatMapAttrs (
-    name: type:
-    if type != "directory" then
-      { ${name}.source = mkLink name; }
-    else
-      { }
-  ) topLevelEntries;
-
-  perFileLinks = builtins.listToAttrs (
-    lib.concatMap (
-      dir:
-      if builtins.hasAttr dir topLevelEntries then
-        map (
-          file:
-          let
-            relPath = lib.removePrefix "${toString configRoot}/" (toString file);
-          in
-          lib.nameValuePair relPath { source = mkLink relPath; }
-        ) (lib.filesystem.listFilesRecursive (configRoot + "/${dir}"))
-      else
-        [ ]
-    ) fileLinkDirs
-  );
+  linksFor = config: lib: names:
+    let
+      paths = lib.concatMap (name:
+        if builtins.elem name perFile then
+          map (file: lib.removePrefix "${toString root}/" (toString file))
+            (lib.filesystem.listFilesRecursive (root + "/${name}"))
+        else
+          [ name ]
+      ) names;
+    in
+    lib.genAttrs paths (path: { source = link config path; });
 in
 {
-  # zsh doesn't follow XDG standards
-  home.file.".zshenv".source = mkLink "zsh/.zshenv";
-
-  # One set of global agent instructions for every agent.
-  home.file.".claude/CLAUDE.md" = lib.mkIf development { source = mkLink "opencode/AGENTS.md"; };
-  home.file.".codex/AGENTS.md" = lib.mkIf development { source = mkLink "opencode/AGENTS.md"; };
-
-  xdg.configFile = dirLinks // topLevelFileLinks // perFileLinks // lib.optionalAttrs development {
-    "pi/AGENTS.md".source = mkLink "opencode/AGENTS.md";
+  common = { config, lib, ... }: {
+    home.file.".zshenv".source = link config "zsh/.zshenv";
+    xdg.configFile = linksFor config lib base;
   };
+
+  development = { config, lib, pkgs, ... }:
+    let
+      excluded = base ++ lib.optional (!pkgs.stdenv.hostPlatform.isDarwin) "hammerspoon";
+      extras = builtins.attrNames (builtins.removeAttrs (builtins.readDir root) excluded);
+      instructions = link config "opencode/AGENTS.md";
+    in
+    {
+      home.file.".claude/CLAUDE.md".source = instructions;
+      home.file.".codex/AGENTS.md".source = instructions;
+      xdg.configFile = linksFor config lib extras // {
+        "pi/AGENTS.md".source = instructions;
+      };
+    };
 }
