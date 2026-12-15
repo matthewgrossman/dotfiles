@@ -111,13 +111,29 @@
 # Use work email for repos in NVIDIA
 [includeIf "hasconfig:remote.*.url:git@github.com:NVIDIA/**"]
     path = ~/dev/workfiles/gitconfig
+[includeIf "hasconfig:remote.*.url:https://github.com/NVIDIA/**"]
+    path = ~/dev/workfiles/gitconfig
 [includeIf "hasconfig:remote.*.url:git@github.com:NVIDIA-NeMo/**"]
+    path = ~/dev/workfiles/gitconfig
+[includeIf "hasconfig:remote.*.url:https://github.com/NVIDIA-NeMo/**"]
     path = ~/dev/workfiles/gitconfig
 [includeIf "hasconfig:remote.*.url:git@github.com:NVIDIA-dev/**"]
     path = ~/dev/workfiles/gitconfig
+[includeIf "hasconfig:remote.*.url:https://github.com/NVIDIA-dev/**"]
+    path = ~/dev/workfiles/gitconfig
 [includeIf "hasconfig:remote.*.url:git@github.com:ai-openshell/**"]
+    path = ~/dev/workfiles/gitconfig
+[includeIf "hasconfig:remote.*.url:https://github.com/ai-openshell/**"]
     path = ~/dev/workfiles/gitconfig
 [includeIf "hasconfig:remote.*.url:ssh://*@gitlab-master.nvidia.com:12051/**"]
     path = ~/dev/workfiles/gitconfig
 [includeIf "hasconfig:remote.*.url:https://gitlab-master.nvidia.com/**"]
     path = ~/dev/workfiles/gitconfig
+# HTTPS GitHub auth through `gh` (what `gh auth setup-git` writes, but with gh
+# from PATH so it works on every host). Hosts using SSH remotes never call it.
+[credential "https://github.com"]
+    helper =
+    helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+    helper =
+    helper = !gh auth git-credential
