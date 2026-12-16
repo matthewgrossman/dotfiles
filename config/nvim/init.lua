@@ -47,7 +47,16 @@ vim.keymap.set('n', '<C-[>', function()
 end)
 
 -- Diagnostics
-vim.diagnostic.config({ virtual_text = true, jump = { float = true } })
+vim.diagnostic.config({
+  virtual_text = true,
+  jump = {
+    on_jump = function(diagnostic, bufnr)
+      if diagnostic then
+        vim.diagnostic.open_float({ bufnr = bufnr, scope = 'cursor', focus = false })
+      end
+    end,
+  },
+})
 vim.keymap.set('n', '<leader>d', vim.diagnostic.setqflist, { desc = 'Open diagnostic quickfix list' })
 vim.keymap.set('n', '<leader>td', function()
   vim.diagnostic.enable(not vim.diagnostic.is_enabled())
