@@ -85,6 +85,70 @@ setopt HIST_FIND_NO_DUPS
 
 setopt autocd
 setopt CLOBBER
+# Plannotator in this terminal through terminal-browser. You're back at the
+# shell when the session ends (Send Feedback, Approve, Close) or you quit the
+# browser. In herdr-app the feedback goes to the agent in this tab with
+# `hc send`; otherwise it's printed and copied to the clipboard.
+#   pn                  review this branch's changes (what its PR shows)
+#   pn plan.md | dir/   annotate documents
+#   pn <PR URL>         review a pull request
+#   pn review|annotate|last ...   any plannotator command
+pn() {
+  if (( $# == 0 )); then set -- review
+  elif [[ $1 == (review|annotate|last) ]]; then :
+  elif [[ $1 == http*/(pull|pulls|merge_requests|pull-requests)/* ]]; then set -- review "$@"
+  else set -- annotate "$@"
+  fi
+
+  local tmp=$(mktemp -d) url session watcher
+  PLANNOTATOR_BROWSER=none plannotator "$@" >$tmp/out 2>$tmp/err &!
+  session=$!
+  repeat 100; do
+    url=$(grep -o -m1 'http://[^ ]*' $tmp/err)
+    [[ -n $url ]] || ! kill -0 $session 2>/dev/null && break
+    sleep 0.2
+  done
+  if [[ -z $url ]]; then cat $tmp/err >&2; kill $session 2>/dev/null; rm -rf $tmp; return 1; fi
+
+  # Quit the browser when the session ends.
+  { while kill -0 $session 2>/dev/null; do sleep 0.5; done
+    pkill -P $$ -f 'terminal-browser' } &!
+  watcher=$!
+  terminal-browser open $url
+  kill $session $watcher 2>/dev/null
+
+  local feedback=$(<$tmp/out) agent
+  rm -rf $tmp
+  # Nothing to pass on when the session ended without notes.
+  [[ -n ${feedback//[[:space:]]/} && $feedback != *"has no feedback"* ]] || return 0
+  if [[ -n $HC_TERMINAL_ID ]]; then
+    agent=$(herdr-app ls | jq -r --arg t $HC_TERMINAL_ID '.spaces[].tabs[]
+      | select(any(.terminals[]; .terminal == $t))
+      | [.terminals[] | select(.terminal != $t and .app != null)][0].terminal // empty')
+  fi
+  if [[ -n $agent ]]; then
+    # hc send waits until the agent can take a message, so don't hold the shell.
+    { hc send $agent $feedback >/dev/null 2>&1 ||
+      { print -rn -- $feedback | pbcopy; print "plannotator: couldn't send to $agent; copied to the clipboard"; } } &!
+    print "plannotator: sending feedback to $agent"
+  else
+    print -r -- $feedback
+    print -rn -- $feedback | pbcopy && print "plannotator: feedback copied to the clipboard"
+  fi
+}
+
+# Open Neovim straight into a review.nvim/codediff review (<leader>rs sends it
+# to this tab's agent):
+#   rv                  this branch plus uncommitted work, against the PR base
+#   rv branch|commits   review.nvim's other scopes; plain `rv .` = working tree
+rv() {
+  case $1 in
+    '') nvim +CodeDiffPR ;;
+    .) nvim +Review ;;
+    *) nvim "+Review $*" ;;
+  esac
+}
+
 # Import history from a file into this shell without rewriting HISTFILE.
 histload() {
   local source_file="${1:-$HISTFILE}"
