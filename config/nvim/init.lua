@@ -248,6 +248,9 @@ use('https://github.com/esmuellert/codediff.nvim', function()
   require('codediff').setup({
     diff = {
       layout = 'inline',
+      -- <Tab> / <S-Tab> past the last / first change of a file go on to the
+      -- next / previous file, so one key walks the whole review.
+      cycle_hunks_across_files = true,
     },
     explorer = {
       view_mode = 'tree',
@@ -256,6 +259,8 @@ use('https://github.com/esmuellert/codediff.nvim', function()
       view = {
         stage_hunk = 'gs',
         unstage_hunk = 'gu',
+        next_hunk = '<Tab>',
+        prev_hunk = '<S-Tab>',
       },
     },
   })
@@ -285,7 +290,17 @@ end)
 -- review.nvim uses nui.nvim for its comment editor and picker popups.
 use('https://github.com/MunifTanjim/nui.nvim')
 use('https://github.com/georgeguimaraes/review.nvim', function()
-  require('review').setup()
+  -- <Tab> / <S-Tab> belong to codediff's next / previous change; ]f / [f
+  -- still jump between files.
+  require('review').setup({ keymaps = { next_file = false, prev_file = false } })
+  -- Readonly is one global flag that R flips for the rest of the Neovim
+  -- session. Reset it whenever a review opens so every review starts readonly
+  -- (review.nvim applies it on CodeDiffOpen, after this runs).
+  vim.api.nvim_create_autocmd('User', {
+    group = vim.api.nvim_create_augroup('review-readonly', { clear = true }),
+    pattern = 'CodeDiffOpen',
+    callback = function() require('review.config').get().codediff.readonly = true end,
+  })
 
   -- Start readonly for i/d/e comment actions; R toggles edit mode.
   -- These mappings select a review scope or add a standalone note.
@@ -294,6 +309,56 @@ use('https://github.com/georgeguimaraes/review.nvim', function()
   vim.keymap.set('n', '<leader>rb', '<cmd>Review branch<CR>', { desc = 'Review branch' })
   vim.keymap.set('n', '<leader>rm', '<cmd>CodeDiffPR<CR>', { desc = 'Review working tree against PR base' })
   vim.keymap.set({ 'n', 'x' }, '<leader>rn', ':Review note<CR>', { desc = 'Add review note' })
+
+  -- Send every comment to the agent in this herdr-app tab, then archive them so
+  -- the next round starts empty (review.nvim keeps archives for 30 days).
+  local function send_review()
+    local review = require('review')
+    if review.count() == 0 then
+      vim.notify('No review comments to send', vim.log.levels.INFO)
+      return
+    end
+    local markdown = require('review.export').generate_markdown()
+    local me = vim.env.HC_TERMINAL_ID or ''
+    if me == '' then
+      vim.fn.setreg('+', markdown)
+      vim.notify('Not in herdr-app: review copied to the clipboard', vim.log.levels.INFO)
+      return
+    end
+    local ls = vim.system({ 'herdr-app', 'ls' }, { text = true }):wait()
+    local agent
+    for _, space in ipairs(ls.code == 0 and vim.json.decode(ls.stdout).spaces or {}) do
+      for _, tab in ipairs(space.tabs) do
+        local mine = vim.iter(tab.terminals):any(function(t) return t.terminal == me end)
+        if mine then
+          for _, t in ipairs(tab.terminals) do
+            if t.terminal ~= me and t.app ~= vim.NIL and t.app then agent = agent or t.terminal end
+          end
+        end
+      end
+    end
+    if not agent then
+      vim.fn.setreg('+', markdown)
+      vim.notify('No agent in this tab: review copied to the clipboard', vim.log.levels.WARN)
+      return
+    end
+    review.clear()
+    vim.notify('Sending review to ' .. agent, vim.log.levels.INFO)
+    -- hc send waits until the agent can take a message; don't block Neovim.
+    vim.system({ 'hc', 'send', agent, markdown }, {}, function(out)
+      if out.code ~= 0 then
+        vim.schedule(function()
+          vim.fn.setreg('+', markdown)
+          vim.notify('Send to ' .. agent .. ' failed; review copied to the clipboard', vim.log.levels.WARN)
+        end)
+      end
+    end)
+  end
+  -- C in a review ("export to clipboard") sends instead; send_review still
+  -- falls back to the clipboard outside herdr-app or without an agent.
+  require('review.export').to_clipboard = send_review
+  vim.api.nvim_create_user_command('ReviewSend', send_review, { desc = "Send review comments to this tab's agent" })
+  vim.keymap.set('n', '<leader>rs', send_review, { desc = "Send review to this tab's agent" })
 end)
 
 use('https://github.com/NeogitOrg/neogit', function()
