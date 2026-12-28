@@ -1,5 +1,5 @@
 -- minimal neovim config for agentic coding
--- Requires: nvim 0.12+
+-- Requires: nvim 0.13+
 
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
@@ -17,9 +17,7 @@ if vim.fn.has('linux') == 1 and not vim.env.DISPLAY and not vim.env.WAYLAND_DISP
     paste = { ['+'] = paste, ['*'] = paste },
   }
 end
-vim.schedule(function()
-  vim.opt.clipboard = 'unnamedplus'
-end)
+vim.opt.clipboard = 'unnamedplus'
 vim.opt.breakindent = true
 vim.opt.expandtab = true
 vim.opt.shiftwidth = 2
@@ -41,10 +39,9 @@ vim.opt.laststatus = 3
 
 -- [[ Keymaps ]]
 
--- Clear search highlight on Esc
-vim.keymap.set('n', '<C-[>', function()
-  vim.cmd('nohlsearch')
-end)
+if vim.fn.maparg('<Esc>', 'n') == '' then
+  vim.keymap.set('n', '<Esc>', vim.fn.maparg('<C-l>', 'n'), { desc = 'Clear search and multicursors' })
+end
 
 -- Diagnostics
 vim.diagnostic.config({
@@ -90,10 +87,8 @@ vim.keymap.set({ 'n', 'x' }, 'gy', function()
   vim.api.nvim_feedkeys(vim.keycode('<Esc>'), 'nx', false)
 end, { desc = 'Copy file location' })
 
--- Repeat / macro
+-- Repeat on each selected line.
 vim.keymap.set('v', '.', ':normal .<CR>')
-vim.keymap.set('v', 'Q', ':normal @q<CR>')
-vim.keymap.set('n', 'Q', '@q')
 
 -- Word wrap navigation
 vim.keymap.set({ 'n', 'v' }, 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
@@ -106,7 +101,7 @@ vim.keymap.set({ 'n', 'v' }, 'L', '$')
 -- Match pair
 vim.keymap.set('n', 'mm', '%')
 
--- Incremental syntax selection (built into Neovim 0.12; parsers supplied by Arborist)
+-- Incremental syntax selection (parsers supplied by Arborist)
 vim.keymap.set({ 'n', 'x' }, '<CR>', function()
   vim.treesitter.select('parent', vim.v.count1)
 end, { desc = 'Select / expand syntax node' })
@@ -142,15 +137,6 @@ vim.api.nvim_create_user_command('Finder', open_parent, { desc = 'Open parent fo
 
 -- Yank register paste
 vim.keymap.set({ 'n', 'v' }, 'X', '"0p')
-
--- Search and replace from last search
-vim.keymap.set('n', '<leader>/', function()
-  local search_pattern = vim.fn.getreg('/')
-  search_pattern = search_pattern:gsub('\\<', ''):gsub('\\>', ''):gsub('\\V', '')
-  local cmd = ':%s//' .. search_pattern .. '/g' .. '<left><left>'
-  local escaped = vim.api.nvim_replace_termcodes(cmd, true, true, true)
-  vim.api.nvim_feedkeys(escaped, 'n', false)
-end, { silent = true })
 
 -- Neovim remote (needed until --remote-wait lands in nvim)
 vim.env.EDITOR = "nvr -cc split --remote-wait +'set bufhidden=wipe'"
@@ -390,16 +376,11 @@ use('https://github.com/stevearc/oil.nvim', function()
   vim.keymap.set('n', '<leader>o', '<cmd>Oil --float<CR>', { desc = 'Open Oil popup' })
 end)
 
--- [[ LSP ]]
--- lspconfig provides lsp/*.lua configs; custom overrides in our lsp/ dir.
--- Servers installed via brew: ruff, ty, lua-language-server, gopls, rust-analyzer, etc.
 use('https://github.com/neovim/nvim-lspconfig', function()
+  vim.lsp.semantic_tokens.enable(false)
   vim.lsp.config('ty', {
-    root_dir = function(bufnr, on_dir)
-      local fname = vim.api.nvim_buf_get_name(bufnr)
-      local root = vim.fs.root(fname, { 'pyproject.toml', 'ty.toml' }) or vim.fs.root(fname, '.git')
-      if root then on_dir(root) end
-    end,
+    root_markers = { { 'pyproject.toml', 'ty.toml' }, '.git' },
+    workspace_required = true,
   })
 
   vim.lsp.config('lua_ls', {
@@ -420,8 +401,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
     if not client then return end
 
-    client.server_capabilities.semanticTokensProvider = nil
-
     vim.keymap.set('n', 'gf', function()
       vim.lsp.buf.code_action({
         context = { only = { 'source.organizeImports' } },
@@ -432,7 +411,8 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
     if client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
       vim.keymap.set('n', '<leader>th', function()
-        vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = ev.buf }))
+        local filter = { bufnr = ev.buf }
+        vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
       end, { buffer = ev.buf, desc = 'Toggle inlay hints' })
     end
   end,
@@ -458,19 +438,12 @@ use({ src = 'https://github.com/saghen/blink.cmp', version = vim.version.range('
 end)
 
 use('https://github.com/rebelot/kanagawa.nvim', function()
-  require('kanagawa').setup({
-    dimInactive = true,
-    terminalColors = true,
-  })
+  require('kanagawa').setup({ dimInactive = true })
   vim.cmd.colorscheme('kanagawa')
 end)
 
 use('https://github.com/echasnovski/mini.nvim', function()
   require('mini.icons').setup()
-
-  require('mini.ai').setup({ n_lines = 500 })
-  vim.keymap.set('x', 'il', 'g_o^')
-  vim.keymap.set('o', 'il', ':normal vil<CR>')
 
   require('mini.surround').setup()
 
