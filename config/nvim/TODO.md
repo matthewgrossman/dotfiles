@@ -45,15 +45,22 @@ Tracking remaining work for the agentic nvim config.
 
 - [x] Using blink.cmp — fuzzy matching, LSP + buffer + path + snippets, signature help
   - Pinned to v1.* for stability
-  - Default keymap preset (Tab/S-Tab to navigate, CR to accept)
+  - `enter` preset, initialized on first Insert or command-line entry
 
 ## Plugin Management
 
-- [ ] Auto-cleanup stale plugins when removed from config
-  - `vim.pack` does NOT auto-uninstall — removed plugins stay on disk
-  - `:checkhealth vim.pack` flags inactive plugins
-  - Could add a helper that diffs `_pack_specs` against installed and runs `vim.pack.del()`
-  - Or just document a manual `:packdel` workflow
+- [x] Use `:packupdate` for updates, `:checkhealth vim.pack` to find inactive plugins, and `:packdel {name}` to remove them.
+- [ ] Compare startup with `nvim --startuptime /path/to/log` on an empty buffer, a source file, and `+Review`.
+  - Neogit and tree-swap load on first use. Review restores notes on ordinary files, so test that before deferring its setup.
+
+### Plugins to revisit on Neovim 0.13
+
+- [ ] Try a week without `vim-unimpaired` and `vim-repeat` together.
+  - Neovim provides `[b`/`]b`, `[q`/`]q`, `[l`/`]l`, and `[<Space>`/`]<Space>`. Tree-swap owns `[a`/`]a`.
+  - Check whether you miss `[e`/`]e` to move lines, `yo` toggles, or encoding operators. Unimpaired uses `repeat#set` for dot-repeat on some of these actions.
+- [ ] Compare `vim-sleuth` with built-in EditorConfig. Check indentation in subprojects and files without `.editorconfig`, where Sleuth infers settings from file contents.
+- [ ] Try `vim.lsp.completion.enable()` with `autotrigger = true` in a Python project. Compare Blink's buffer words, paths, snippets, signature help, and command-line completion.
+- [ ] Check whether `<C-q>` needs to preserve the split layout. `:bdelete` can close windows; `mini.bufremove` keeps them. Dropping this module would still leave the other Mini modules installed.
 
 ## Picker / Search
 
@@ -89,11 +96,7 @@ Tracking remaining work for the agentic nvim config.
   - Verify it works in practice (should be working already)
 - [x] `gf` to format buffer via LSP (`vim.lsp.buf.format()`)
   - Overrides built-in `gf` (go to file), but matches old config
-- [ ] Treesitter keybinds
-  - Incremental selection: old config used `<CR>` / `<S-CR>` for node expand/shrink
-  - 0.12 built-ins: `v_an` / `v_in` (parent/child node), `v_]n` / `v_[n` (sibling nav)
-  - Textobjects: old config had `af`/`if` for function outer/inner via nvim-treesitter-textobjects
-  - nvim-treesitter-textobjects is archived — check if mini.ai covers this or need alternative
+- [x] Use native Tree-sitter selection (`<CR>` / `<S-CR>` or Visual `an` / `in`) and native `il` / `al` for line contents and the whole buffer.
 - [x] Use vim-rsi for Readline / Emacs-style bindings in insert + cmdline mode
   - Replaces the inlined C-a, C-b, C-d, C-e, C-f, and C-S-t mappings
   - Preserves important built-in Vim behavior such as insert-mode C-n/C-p completion
