@@ -36,25 +36,21 @@ export GOPATH=$HOME/dev
 # mkcert issues certificates from my homelab CA (see the dotfiles README)
 export CAROOT="$HOME/dev/certs"
 
-# only modify PATH if we aren't in a nvim subshell
-if [ -z "$NVIM" ]; then
-    export PATH="$PATH:/opt/homebrew/bin:/opt/homebrew/sbin"
-    export PATH="/usr/local/sbin:$PATH"
-    export PATH="$HOME/.krew/bin:$PATH"
-    export PATH="$HOME/.cargo/bin:$PATH"
-    export PATH="$HOME/.local/bin:$PATH"
-    export PATH="$GOPATH/bin:$PATH"
-    export PATH="$HOME/bin:$PATH"
-    export PATH="/usr/local/opt/llvm/bin:$PATH"
-    # Keep Nix profiles and OpenCode ahead of Homebrew/system bins.
-    for _p in "/nix/var/nix/profiles/default/bin" "/run/current-system/sw/bin" "$HOME/.nix-profile/bin" "/etc/profiles/per-user/$USER/bin" "$HOME/.opencode/bin"; do
-        [[ -d "$_p" ]] && export PATH="$_p:$PATH"
-    done
-    unset _p
+export PATH="$PATH:/opt/homebrew/bin:/opt/homebrew/sbin"
+export PATH="/usr/local/sbin:$PATH"
+export PATH="$HOME/.krew/bin:$PATH"
+export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
+export PATH="$GOPATH/bin:$PATH"
+export PATH="$HOME/bin:$PATH"
+export PATH="/usr/local/opt/llvm/bin:$PATH"
+# Keep Nix profiles and OpenCode ahead of Homebrew/system bins.
+for _p in "/nix/var/nix/profiles/default/bin" "/run/current-system/sw/bin" "$HOME/.nix-profile/bin" "/etc/profiles/per-user/$USER/bin" "$HOME/.opencode/bin"; do
+    [[ -d "$_p" ]] && export PATH="$_p:$PATH"
+done
+unset _p
 
-    # when in nvim, VISUAL is overriden by nvr instead
-    export VISUAL="$(which nvim)"
-fi
+export VISUAL="$(which nvim)"
 
 if command -v mise >/dev/null 2>&1; then
     eval "$(mise activate zsh)"

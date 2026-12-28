@@ -137,19 +137,6 @@ Tracking remaining work for the agentic nvim config.
   - `review.nvim` integrates with codediff.nvim and exports AI-ready Markdown
   - Other options persist agent-readable files directly (agent-review.nvim, wishes.nvim, local-review.nvim)
 
-## Terminal Panels
-
-- [x] Fix terminal escape keybind — `<M-[>` (Alt-[) exits terminal mode, Esc passes through
-- [x] Bottom panel terminals via snacks.nvim (basic toggle with `<C-/>`)
-- [ ] Ghost text / dim text not visible in embedded terminal — **nvim limitation**
-  - Root cause: libvterm silently drops SGR 2 (dim/faint attribute)
-  - Confirmed: `printf '\x1b[2mDIM\x1b[22m'` renders identically to normal text in nvim terminal
-  - Claude Code uses `chalk.dim()` which emits SGR 2 for ghost text
-  - PR #39773 (open) would replace libvterm with ghostty-vt — revisit when it ships
-  - Possible workaround: wrapper script that replaces `\x1b[2m` with `\x1b[90m` (bright black)
-    - e.g. `claude "$@" | sed 's/\x1b\[2m/\x1b[90m/g'` — but may break interactive input
-    - Or a `script`/`unbuffer` approach to preserve PTY behavior
-
 ## Open Questions
 
 - Should we add a formatter (conform.nvim) or rely on LSP formatting (ruff)?

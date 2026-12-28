@@ -36,7 +36,6 @@ brew install go
 brew install gh
 brew install reorder-python-imports
 brew install poetry
-brew install neovim-remote
 <"$HOME/.config/luarocks/luarocks.txt" xargs -n1 luarocks install
 
 # python

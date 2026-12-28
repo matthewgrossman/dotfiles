@@ -59,12 +59,6 @@ vim.keymap.set('n', '<leader>td', function()
   vim.diagnostic.enable(not vim.diagnostic.is_enabled())
 end, { desc = 'Toggle diagnostics' })
 
--- Split navigation (works from normal and terminal mode)
-vim.keymap.set({ 'n', 't' }, '<C-h>', '<C-\\><C-n><C-w><C-h>', { desc = 'Move focus to the left window' })
-vim.keymap.set({ 'n', 't' }, '<C-l>', '<C-\\><C-n><C-w><C-l>', { desc = 'Move focus to the right window' })
-vim.keymap.set({ 'n', 't' }, '<C-j>', '<C-\\><C-n><C-w><C-j>', { desc = 'Move focus to the lower window' })
-vim.keymap.set({ 'n', 't' }, '<C-k>', '<C-\\><C-n><C-w><C-k>', { desc = 'Move focus to the upper window' })
-
 -- Save
 vim.keymap.set('n', '<C-s>', ':w<CR>')
 vim.keymap.set('v', '<C-s>', '<esc>:w<CR>gv')
@@ -138,22 +132,6 @@ vim.api.nvim_create_user_command('Finder', open_parent, { desc = 'Open parent fo
 -- Yank register paste
 vim.keymap.set({ 'n', 'v' }, 'X', '"0p')
 
--- Neovim remote (needed until --remote-wait lands in nvim)
-vim.env.EDITOR = "nvr -cc split --remote-wait +'set bufhidden=wipe'"
-vim.env.VISUAL = "nvr -cc split --remote-wait +'set bufhidden=wipe'"
-
--- [[ Terminal keymaps ]]
-vim.api.nvim_create_autocmd('TermOpen', {
-  desc = 'Set terminal keymaps',
-  group = vim.api.nvim_create_augroup('terminal-keymaps', { clear = true }),
-  callback = function(ev)
-    local opts = { buffer = ev.buf }
-    vim.keymap.set('t', '<M-[>', [[<C-\><C-n>]], opts)
-    vim.keymap.set('t', '<S-CR>', '<C-v><C-j>', opts)
-    vim.wo[vim.fn.bufwinid(ev.buf)].foldmethod = 'manual'
-  end,
-})
-
 -- [[ Autocommands ]]
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking text',
@@ -182,12 +160,7 @@ use('https://github.com/tpope/vim-rsi')
 use('https://github.com/folke/snacks.nvim', function()
   local snacks = require('snacks')
 
-  snacks.setup({
-    picker = { enabled = true },
-    terminal = {
-      win = { style = 'terminal', position = 'bottom', height = 0.3 },
-    },
-  })
+  snacks.setup({ picker = { enabled = true } })
 
   vim.keymap.set('n', '<C-p>', function()
     snacks.picker.smart({ hidden = true, multi = { 'files' } })
@@ -205,20 +178,6 @@ use('https://github.com/folke/snacks.nvim', function()
   vim.keymap.set({ 'n', 'x' }, '<leader>gh', function()
     snacks.gitbrowse({ what = 'file' })
   end, { desc = 'Open current lines on Git host' })
-
-  -- Cycle through terminals
-  vim.keymap.set({ 'n', 't' }, '<C-S-]>', function()
-    local current = vim.api.nvim_get_current_buf()
-    for i, t in ipairs(terms) do
-      if t.buf == current then
-        local next = terms[(i % #terms) + 1]
-        vim.api.nvim_set_current_buf(next.buf)
-        return
-      end
-    end
-    -- Not in a terminal, focus the first one
-    terms[1]:focus()
-  end, { desc = 'Next terminal' })
 end)
 
 use('https://github.com/arborist-ts/arborist.nvim', function()
@@ -483,6 +442,10 @@ if (vim.env.HC_TERMINAL_ID or '') ~= '' then
   require('vendor.vim_herdr_navigation')
 elseif (vim.env.REX_SESSION or '') ~= '' then
   require('vim_rex_navigation')
+else
+  for _, dir in ipairs({ 'h', 'j', 'k', 'l' }) do
+    vim.keymap.set('n', '<C-' .. dir .. '>', '<C-w>' .. dir)
+  end
 end
 
 -- vim: ts=2 ss=2 sw=2 et
