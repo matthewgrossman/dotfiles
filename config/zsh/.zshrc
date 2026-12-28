@@ -62,7 +62,8 @@ fi
 
 HISTSIZE=10000000
 SAVEHIST=10000000
-export HISTFILE="$ZDOTDIR/zsh_history"
+# Clear any inherited export flag so Bash can't trim Zsh's history on exit.
+typeset +x HISTFILE="$ZDOTDIR/zsh_history"
 
 # Backup history every 10 minutes, keep last 3 days
 backup_stamp="$(date +%Y%m%d%H)$((10#$(date +%M) / 10))"
