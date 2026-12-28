@@ -1,6 +1,8 @@
 -- minimal neovim config for agentic coding
 -- Requires: nvim 0.13+
 
+vim.loader.enable()
+
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
@@ -142,14 +144,11 @@ vim.api.nvim_create_autocmd('TextYankPost', {
 })
 
 -- [[ Plugins ]]
--- use() collects specs and deferred configs; pack_install() batches the
--- download then runs all configs once plugins are on the runtimepath.
-local _pack_specs = {}
-local _pack_configs = {}
+-- Batch installation, then run configs in declaration order.
+local specs, configs = {}, {}
 local function use(spec, config)
-  -- spec can be a URL string or a table like { src = '...', version = '...' }
-  table.insert(_pack_specs, spec)
-  if config then table.insert(_pack_configs, config) end
+  table.insert(specs, spec)
+  if config then table.insert(configs, config) end
 end
 
 use('https://github.com/tpope/vim-sleuth')
@@ -185,8 +184,8 @@ use('https://github.com/arborist-ts/arborist.nvim', function()
 end)
 
 use('https://github.com/matthewgrossman/tree-swap.nvim', function()
-  vim.keymap.set({ 'n', 'x' }, ']a', require('tree_swap').swap_next)
-  vim.keymap.set({ 'n', 'x' }, '[a', require('tree_swap').swap_previous)
+  vim.keymap.set({ 'n', 'x' }, ']a', function() require('tree_swap').swap_next() end)
+  vim.keymap.set({ 'n', 'x' }, '[a', function() require('tree_swap').swap_previous() end)
 end)
 
 use('https://github.com/esmuellert/codediff.nvim', function()
@@ -232,8 +231,7 @@ use('https://github.com/esmuellert/codediff.nvim', function()
   vim.keymap.set('n', '<leader>gd', '<cmd>CodeDiff<CR>', { desc = 'Open CodeDiff' })
 end)
 
--- review.nvim uses nui.nvim for its comment editor and picker popups.
-use('https://github.com/MunifTanjim/nui.nvim')
+use('https://github.com/MunifTanjim/nui.nvim') -- review.nvim popups
 use('https://github.com/georgeguimaraes/review.nvim', function()
   -- <Tab> / <S-Tab> belong to codediff's next / previous change; ]f / [f
   -- still jump between files.
@@ -307,10 +305,7 @@ use('https://github.com/georgeguimaraes/review.nvim', function()
 end)
 
 use('https://github.com/NeogitOrg/neogit', function()
-  require('neogit').setup({
-    integrations = { codediff = true, snacks = true },
-    diff_viewer = 'codediff',
-  })
+  -- :Neogit initializes on first use and detects CodeDiff and Snacks.
   vim.keymap.set('n', '<leader>gg', '<cmd>Neogit<CR>', { desc = 'Open Neogit' })
 end)
 
@@ -378,21 +373,22 @@ vim.api.nvim_create_autocmd('LspAttach', {
 })
 
 use({ src = 'https://github.com/saghen/blink.cmp', version = vim.version.range('1.*') }, function()
-  require('blink.cmp').setup({
-    keymap = {
-      preset = 'enter',
-      ['<C-CR>'] = { 'select_and_accept' },
-      ['<C-j>'] = { 'scroll_documentation_down', 'fallback' },
-      ['<C-k>'] = { 'scroll_documentation_up', 'fallback' },
-    },
-    completion = {
-      documentation = { auto_show = true, auto_show_delay_ms = 0 },
-    },
-    signature = { enabled = true },
-    sources = {
-      default = { 'lsp', 'path', 'snippets', 'buffer' },
-    },
-    fuzzy = { implementation = 'prefer_rust_with_warning' },
+  vim.api.nvim_create_autocmd({ 'InsertEnter', 'CmdlineEnter' }, {
+    once = true,
+    callback = function()
+      require('blink.cmp').setup({
+        keymap = {
+          preset = 'enter',
+          ['<C-CR>'] = { 'select_and_accept' },
+          ['<C-j>'] = { 'scroll_documentation_down', 'fallback' },
+          ['<C-k>'] = { 'scroll_documentation_up', 'fallback' },
+        },
+        completion = {
+          documentation = { auto_show = true, auto_show_delay_ms = 0 },
+        },
+        signature = { enabled = true },
+      })
+    end,
   })
 end)
 
@@ -432,9 +428,8 @@ use('https://github.com/OXY2DEV/markview.nvim', function()
   vim.keymap.set('n', '<leader>tm', '<cmd>Markview toggle<CR>', { desc = 'Toggle markdown preview' })
 end)
 
--- Install all plugins (parallel), then run configs
-vim.pack.add(_pack_specs)
-for _, config in ipairs(_pack_configs) do
+vim.pack.add(specs)
+for _, config in ipairs(configs) do
   config()
 end
 
