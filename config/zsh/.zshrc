@@ -140,7 +140,7 @@ pn() {
 #   rv branch|commits   review.nvim's other scopes; plain `rv .` = working tree
 rv() {
   case $1 in
-    '') nvim +CodeDiffPR ;;
+    '') nvim +ReviewPR ;;
     .) nvim +Review ;;
     *) nvim "+Review $*" ;;
   esac

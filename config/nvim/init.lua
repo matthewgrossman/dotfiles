@@ -250,7 +250,20 @@ use('https://github.com/georgeguimaraes/review.nvim', function()
   vim.keymap.set('n', '<leader>rr', '<cmd>Review<CR>', { desc = 'Review working tree' })
   vim.keymap.set('n', '<leader>rc', '<cmd>Review commits<CR>', { desc = 'Review commits' })
   vim.keymap.set('n', '<leader>rb', '<cmd>Review branch<CR>', { desc = 'Review branch' })
-  vim.keymap.set('n', '<leader>rm', '<cmd>CodeDiffPR<CR>', { desc = 'Review working tree against PR base' })
+  -- This branch plus uncommitted work against the PR's base (origin/HEAD
+  -- without a PR). It goes through :Review branch, not :CodeDiff, because
+  -- review.nvim only puts its keys on tabs it opened itself.
+  vim.api.nvim_create_user_command('ReviewPR', function()
+    local branch = vim.fn.systemlist({ 'git', 'branch', '--show-current' })[1]
+    if vim.v.shell_error ~= 0 or not branch or branch == '' then
+      vim.notify('Not on a branch', vim.log.levels.WARN)
+      return
+    end
+    local base = vim.fn.systemlist({ 'gh', 'pr', 'view', '--json', 'baseRefName', '--jq', '.baseRefName' })[1]
+    local has_pr = vim.v.shell_error == 0 and base and base ~= ''
+    require('review').open_branch(branch, has_pr and ('origin/' .. base) or nil)
+  end, { desc = 'Review this branch and uncommitted work against the PR base' })
+  vim.keymap.set('n', '<leader>rm', '<cmd>ReviewPR<CR>', { desc = 'Review working tree against PR base' })
   vim.keymap.set({ 'n', 'x' }, '<leader>rn', ':Review note<CR>', { desc = 'Add review note' })
 
   -- Send every comment to the agent in this herdr-app tab, then archive them so
