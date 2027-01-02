@@ -276,6 +276,13 @@ Once it works, ideas:
 - A key binding that opens a browser tab.
 - A `link_handlers` mod in `my-main` that opens Cmd-clicked URLs in it.
 
+### Comment on highlighted text (built 2026-12-31)
+Our `quote-comment` mod (cmd-e) quotes the highlighted text with a comment
+into the prompt, unsent. It reads the clipboard (copy on select) and pastes
+through it, because Herdr has no command to paste given text into a terminal.
+OpenCode's `prompt.paste: full` keeps the quote visible. Marks beside commented
+rows need herdr-app#1997.
+
 ### Not yet tested since the move
 - pane-picker (ctrl-/ f): ctrl+y (copy) and ctrl+t (agents/all toggle). Enter
   works.

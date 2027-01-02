@@ -68,7 +68,8 @@
     "ctrl-k": "mod.open:vimnav-up",
     "ctrl-l": "mod.open:vimnav-right",
     "ctrl-/ y": "mod.open:vimnav-copy-id",
-    "ctrl-/ f": "mod.open:pane-picker"
+    "ctrl-/ f": "mod.open:pane-picker",
+    "cmd-e": "mod.open:quote-comment"
   },
   "terminal": {
     "cmd-c": "terminal.copy",

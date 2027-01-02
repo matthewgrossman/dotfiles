@@ -8,6 +8,9 @@
     "scrollbar": true,
     "thinking": "show"
   },
+  "prompt": {
+    "paste": "full"
+  },
   "animations": true,
   "plugins": [
     "../../dotfiles/plugins/opencode/spork",
