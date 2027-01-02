@@ -245,6 +245,18 @@ use('https://github.com/georgeguimaraes/review.nvim', function()
     callback = function() require('review.config').get().codediff.readonly = true end,
   })
 
+  -- Review's FileSelect timer can fire before CodeDiff swaps in the new buffers.
+  vim.api.nvim_create_autocmd('User', {
+    group = vim.api.nvim_create_augroup('review-render', { clear = true }),
+    pattern = 'CodeDiffRender',
+    callback = function(ev)
+      local tab = ev.data.tabpage
+      if tab ~= vim.api.nvim_get_current_tabpage() or not vim.t[tab].review_active then return end
+      require('review.hooks').on_file_changed(tab)
+      require('review.keymaps').setup_keymaps(tab)
+    end,
+  })
+
   -- Start readonly for i/d/e comment actions; R toggles edit mode.
   -- These mappings select a review scope or add a standalone note.
   vim.keymap.set('n', '<leader>rr', '<cmd>Review<CR>', { desc = 'Review working tree' })
