@@ -115,8 +115,8 @@ vim.keymap.set('n', '<C-w>z', ':tab split<CR>')
 vim.keymap.set('n', 'gp', '`[v`]')
 
 -- Copy file path
-vim.keymap.set('n', '<leader>c', ":let @+ = expand('%')<CR>", { silent = true })
-vim.keymap.set('n', '<leader>C', ":let @+ = expand('%:p')<CR>", { silent = true })
+vim.keymap.set('n', '<leader>c', ":let @+ = expand('%')<CR>", { silent = true, desc = 'Copy file path' })
+vim.keymap.set('n', '<leader>C', ":let @+ = expand('%:p')<CR>", { silent = true, desc = 'Copy absolute file path' })
 
 -- Open parent folder in the system file manager (Finder / xdg-open)
 -- On macOS, reveal the file itself so Finder highlights it
@@ -412,6 +412,17 @@ end)
 
 use('https://github.com/echasnovski/mini.nvim', function()
   require('mini.icons').setup()
+
+  require('mini.clue').setup({
+    triggers = { { mode = { 'n', 'x' }, keys = '<Leader>' } },
+    window = { delay = 300 },
+    clues = {
+      { mode = { 'n', 'x' }, keys = '<Leader>g', desc = '+Git' },
+      { mode = { 'n', 'x' }, keys = '<Leader>r', desc = '+Review' },
+      { mode = { 'n', 'x' }, keys = '<Leader>s', desc = '+Search' },
+      { mode = 'n', keys = '<Leader>t', desc = '+Toggle' },
+    },
+  })
 
   require('mini.surround').setup()
 
