@@ -13,6 +13,7 @@
   homebrew.casks = [
     "balenaetcher"
     "discord"
+    "hermes-desktop"
     "ollama-app"
     "signal"
     "sonos"

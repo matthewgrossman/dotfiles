@@ -78,6 +78,7 @@ in
       "herdr-app"
       "rex-app"
       "ghostty"
+      "handy"
 
       # Other apps
       "chromedriver"
@@ -122,6 +123,10 @@ in
     CustomUserPreferences = {
       "com.apple.ActivityMonitor" = {
         UpdatePeriod = 1;
+      };
+      # Disable Universal Clipboard while keeping other Handoff features.
+      "com.apple.coreservices.useractivityd" = {
+        ClipboardSharingEnabled = false;
       };
       "org.hammerspoon.Hammerspoon" = {
         MJConfigFile = "${homeDirectory}/.config/hammerspoon/init.lua";
