@@ -278,6 +278,50 @@ use('https://github.com/georgeguimaraes/review.nvim', function()
   vim.keymap.set('n', '<leader>rm', '<cmd>ReviewPR<CR>', { desc = 'Review working tree against PR base' })
   vim.keymap.set({ 'n', 'x' }, '<leader>rn', ':Review note<CR>', { desc = 'Add review note' })
 
+  local function herdr_json(cmd)
+    if vim.fn.executable(cmd[1]) == 0 then return end
+    local out = vim.system(cmd, { text = true }):wait(1000)
+    if out.code ~= 0 then return end
+    local ok, data = pcall(vim.json.decode, out.stdout)
+    if ok and type(data) == 'table' then return data end
+  end
+
+  local function focused_tab(status)
+    local layout = herdr_json({ 'herdr-app', 'ls' })
+    for _, space in ipairs(layout and layout.spaces or {}) do
+      if space.id == status.space then
+        for _, tab in ipairs(space.tabs) do
+          if tab.id == status.tab then return tab.terminals end
+        end
+      end
+    end
+  end
+
+  -- With --remote-ui, HC_TERMINAL_ID belongs to the server's original pane.
+  local function review_agent()
+    local status = herdr_json({ 'herdr-app', 'status' })
+    if not status or not status.focused_pane then return end
+    local editor, agent
+    for _, t in ipairs(focused_tab(status) or {}) do
+      if t.pane == status.focused_pane then
+        editor = t.terminal
+      elseif t.app and t.app ~= vim.NIL then
+        if agent then return end
+        agent = t.terminal
+      end
+    end
+    if not editor or not agent then return end
+
+    -- Only send if the focused pane is running a UI attached to this server.
+    local term = herdr_json({ 'hc', 'get', editor, '--json' })
+    local pid = term and vim.tbl_get(term, 'foreground', 'pid')
+    if type(pid) ~= 'number' then return end
+    for _, ui in ipairs(vim.api.nvim_list_uis()) do
+      local channel = vim.api.nvim_get_chan_info(ui.chan)
+      if vim.tbl_get(channel, 'client', 'attributes', 'pid') == pid then return agent end
+    end
+  end
+
   -- Send every comment to the agent in this herdr-app tab, then archive them so
   -- the next round starts empty (review.nvim keeps archives for 30 days).
   local function send_review()
@@ -287,27 +331,10 @@ use('https://github.com/georgeguimaraes/review.nvim', function()
       return
     end
     local markdown = require('review.export').generate_markdown()
-    local me = vim.env.HC_TERMINAL_ID or ''
-    if me == '' then
-      vim.fn.setreg('+', markdown)
-      vim.notify('Not in herdr-app: review copied to the clipboard', vim.log.levels.INFO)
-      return
-    end
-    local ls = vim.system({ 'herdr-app', 'ls' }, { text = true }):wait()
-    local agent
-    for _, space in ipairs(ls.code == 0 and vim.json.decode(ls.stdout).spaces or {}) do
-      for _, tab in ipairs(space.tabs) do
-        local mine = vim.iter(tab.terminals):any(function(t) return t.terminal == me end)
-        if mine then
-          for _, t in ipairs(tab.terminals) do
-            if t.terminal ~= me and t.app ~= vim.NIL and t.app then agent = agent or t.terminal end
-          end
-        end
-      end
-    end
+    local agent = review_agent()
     if not agent then
       vim.fn.setreg('+', markdown)
-      vim.notify('No agent in this tab: review copied to the clipboard', vim.log.levels.WARN)
+      vim.notify('Could not verify a single agent in the focused tab; review copied to the clipboard', vim.log.levels.WARN)
       return
     end
     review.clear()
