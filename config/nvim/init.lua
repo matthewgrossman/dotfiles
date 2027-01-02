@@ -273,6 +273,14 @@ use('https://github.com/georgeguimaraes/review.nvim', function()
     end
     local base = vim.fn.systemlist({ 'gh', 'pr', 'view', '--json', 'baseRefName', '--jq', '.baseRefName' })[1]
     local has_pr = vim.v.shell_error == 0 and base and base ~= ''
+    -- Reopening from a review tab replaces it, so go to an open review
+    -- first; running this again then refreshes it instead of adding a tab.
+    for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+      if vim.t[tab].review_active then
+        vim.api.nvim_set_current_tabpage(tab)
+        break
+      end
+    end
     require('review').open_branch(branch, has_pr and ('origin/' .. base) or nil)
   end, { desc = 'Review this branch and uncommitted work against the PR base' })
   vim.keymap.set('n', '<leader>rm', '<cmd>ReviewPR<CR>', { desc = 'Review working tree against PR base' })

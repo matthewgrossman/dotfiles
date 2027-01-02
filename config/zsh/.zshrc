@@ -134,15 +134,57 @@ pn() {
   fi
 }
 
-# Open Neovim straight into a review.nvim/codediff review (<leader>rs sends it
-# to this tab's agent):
+# One Neovim per worktree. nv attaches this terminal as another client
+# (--remote-ui) of the Neovim already open in this git worktree, after running
+# the command there. With none open it starts one here.
+#   nv [file]           open a file (or just go to the editor)
+#   nv +Cmd             run an Ex command there
+_nv_find() {
+  local root=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
+  timeout 3 nvim --clean --headless +"lua
+    local best
+    for _, s in ipairs(vim.fn.serverlist({ info = true })) do
+      if not s.own then
+        local ok, ch = pcall(vim.fn.sockconnect, 'pipe', s.addr, { rpc = true })
+        if ok and ch > 0 then
+          local ok2, info = pcall(vim.rpcrequest, ch, 'nvim_exec_lua',
+            'return { cwd = vim.fn.getcwd(-1, -1), uis = #vim.api.nvim_list_uis() }', {})
+          vim.fn.chanclose(ch)
+          if ok2 and info.uis > 0 then
+            local r = vim.system({ 'git', '-C', info.cwd, 'rev-parse', '--show-toplevel' }, { text = true }):wait()
+            local wt = r.code == 0 and vim.trim(r.stdout) or info.cwd
+            if wt == '$root' and (not best or s.active > best.active) then
+              best = { addr = s.addr, active = s.active }
+            end
+          end
+        end
+      end
+    end
+    if best then io.write(best.addr) end" +qa 2>/dev/null
+}
+nv() {
+  local addr=$(_nv_find)
+  if [[ -z $addr ]]; then nvim "$@"; return; fi
+  local arg
+  for arg in "$@"; do
+    if [[ $arg == +* ]]; then
+      nvim --server $addr --remote-send "<Cmd>${arg#+}<CR>"
+    else
+      nvim --server $addr --remote ${arg:a}
+    fi
+  done
+  nvim --remote-ui --server $addr
+}
+
+# Review in this worktree's Neovim (<Tab> next change, i comment, C sends the
+# comments to this tab's agent):
 #   rv                  this branch plus uncommitted work, against the PR base
 #   rv branch|commits   review.nvim's other scopes; plain `rv .` = working tree
 rv() {
   case $1 in
-    '') nvim +ReviewPR ;;
-    .) nvim +Review ;;
-    *) nvim "+Review $*" ;;
+    '') nv +ReviewPR ;;
+    .) nv +Review ;;
+    *) nv "+Review $*" ;;
   esac
 }
 
