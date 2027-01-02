@@ -5,6 +5,17 @@
 -- into the neighbouring Herdr pane. When not inside Herdr it falls back to tmux
 -- (if any) or plain wincmd, so a tmux setup keeps working.
 
+local terminal = vim.env.HC_TERMINAL_ID or ''
+local desktop = vim.fn.executable('herdr-app') == 1
+local remote = terminal ~= '' and not desktop and not vim.env.TMUX and vim.fn.executable('hc') == 1
+if remote then
+  vim.api.nvim_create_autocmd('VimLeavePre', {
+    callback = function()
+      vim.system({ 'hc', 'label', terminal, 'vimnav=' }):wait(500)
+    end,
+  })
+end
+
 local function nav(wincmd, dir)
   local prev = vim.api.nvim_get_current_win()
   vim.cmd('wincmd ' .. wincmd)
@@ -12,9 +23,17 @@ local function nav(wincmd, dir)
     return
   end
 
-  -- Remote Herdr terminals have an ID even when only the desktop has herdr-app.
-  if (vim.env.HC_TERMINAL_ID or '') ~= '' and vim.fn.executable('herdr-app') == 1 then
+  if terminal ~= '' and desktop then
     vim.system({ 'herdr-app', 'do', 'pane.go', '--direction', dir })
+  elseif remote then
+    -- Signal an actual edge, never a predicted layout. Distinguish repeated
+    -- presses in the same direction even when the previous label is still set.
+    local edge = 'vimnav=' .. dir .. ':' .. vim.uv.hrtime()
+    vim.system({ 'hc', 'label', terminal, edge }, { timeout = 1000 }, vim.schedule_wrap(function(result)
+      if result.code ~= 0 then
+        vim.notify('Herdr navigation failed: ' .. (result.stderr or 'hc label'), vim.log.levels.WARN)
+      end
+    end))
   elseif vim.env.TMUX and vim.env.TMUX ~= '' then
     local tmux = { left = 'Left', down = 'Down', up = 'Up', right = 'Right' }
     pcall(vim.cmd, 'TmuxNavigate' .. tmux[dir])

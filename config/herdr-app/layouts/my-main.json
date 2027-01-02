@@ -292,6 +292,16 @@
       "type": "column",
       "children": [
         {
+          "id": "vimnav",
+          "type": "block",
+          "content": {
+            "mod": "vimnav"
+          },
+          "size": {
+            "px": 0
+          }
+        },
+        {
           "id": "tabs",
           "type": "block",
           "content": {

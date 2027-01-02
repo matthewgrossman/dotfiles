@@ -1,1 +1,0 @@
-../vimnav-left/main.js

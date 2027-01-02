@@ -184,7 +184,10 @@ built-in Vim-aware navigation PR) was "this should work as a mod with a
 keys.json mod section". Look for a maintainer reply first, not just merges.
 - [herdr-app#1554](https://github.com/herdrdev/herdr-app/pull/1554) (outside
   PR, unreviewed, merge conflicts): `program:<key>` sections in `keys.json`.
-  This is the fix we want. Once released: delete the `vimnav-*` mods, bind
+  This would cover local navigation. Remote Neovim without `herdr-app` sets
+  an `hc` label `vimnav=<direction>:<timestamp>` only on hitting a split edge,
+  and the mounted `vimnav` mod watches for the label change and moves focus. Keep that routing until
+  there's a remote handoff. For local-only navigation: delete the `vimnav` mod, bind
   `ctrl-h/j/k/l` → `pane.go:*` in `global`, add `"program:nvim"` and
   `"program:vim"` sections mapping `ctrl-h/j/k/l` → `"terminal"`, and rebind or
   drop `ctrl-/ y` (copy terminal address). Neovim's side
